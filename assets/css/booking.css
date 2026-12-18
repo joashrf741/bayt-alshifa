@@ -262,3 +262,20 @@
   .done::before{animation:none}
   .submit.busy svg{animation:none}
 }
+
+
+/* ---------- بلوك «مش لاقي ميعاد مناسب» ---------- */
+.slot-help{
+  margin-top:16px;padding:14px 14px 16px;border-radius:18px;
+  background:#f4fbfa;border:1.5px dashed #b9ded8;text-align:center;
+}
+.slot-help-title{margin:0;font-weight:900;font-size:1.02rem;color:var(--teal-800)}
+.slot-help-line{margin:4px 0 0;font-size:.86rem;font-weight:700;color:#5f8b87;line-height:1.65}
+.slot-help .cta{margin-top:12px;gap:10px}
+.slot-help .btn{min-width:0;flex:1 1 0;padding:11px 14px;font-size:.95rem;box-shadow:0 8px 18px rgba(0,0,0,.10)}
+.slot-help .btn svg{width:17px;height:17px}
+
+/* ---------- تدرّج دخول كروت الخدمات ---------- */
+.services li:nth-child(3n+1){--d:0ms}
+.services li:nth-child(3n+2){--d:90ms}
+.services li:nth-child(3n+3){--d:180ms}
