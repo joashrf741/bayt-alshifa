@@ -13,9 +13,13 @@ var CONFIG = {
      رسالة التفعيل للرقم بتاع CallMeBot. */
   callmebotKey: '',
 
-  /* مفتاح imgbb لرفع صور التحاليل — مجاني، بتجيبه من api.imgbb.com.
-     لو سايبه فاضي، رفع الصور بيتقفل والباقي شغال عادي. */
-  imgbbKey: ''
+  /* رفع صور التحاليل: لو حطيت مفتاح imgbb (من api.imgbb.com) هيستخدمه.
+     لو سايبه فاضي، بيرفع على Imgur من غير أي مفتاح ولا حساب. */
+  imgbbKey: '',
+
+  /* معرّف Imgur العام — مفيش حساب ومفيش مفتاح. لو Imgur وقف استقبال
+     الرفع منه، غيّر الرقم ده أو حط imgbbKey فوق. */
+  imgurClientId: '546c25a59c58ad7'
 };
 
 (function () {
@@ -51,7 +55,7 @@ var CONFIG = {
     allergy: $('fAllergy'), meds: $('fMeds'), chronic: $('fChronic'), labs: $('fLabs')
   };
 
-  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, canUpload: !!CONFIG.imgbbKey };
+  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, canUpload: !!(CONFIG.imgbbKey || CONFIG.imgurClientId) };
 
   /* ---------- تواريخ وأوقات ---------- */
 
@@ -237,8 +241,21 @@ var CONFIG = {
     });
   }
 
+  function uploadImgur(blob) {
+    var fd = new FormData();
+    fd.append('image', blob, 'lab.jpg');
+    return fetch('https://api.imgur.com/3/image', {
+      method: 'POST',
+      headers: { Authorization: 'Client-ID ' + CONFIG.imgurClientId },
+      body: fd
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.success && j.data && j.data.link) return j.data.link;
+      throw new Error('imgur');
+    });
+  }
+
   function uploadOne(blob) {
-    return uploadImgbb(blob);
+    return CONFIG.imgbbKey ? uploadImgbb(blob) : uploadImgur(blob);
   }
 
   function uploadAll() {
