@@ -3,6 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+/* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
+(function () {
+  var BUILD = '20261218205713';
+  document.documentElement.setAttribute('data-build', BUILD);
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.v || j.v === BUILD) return;
+        var k = 'bs-build-' + j.v;
+        try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+        location.replace(location.pathname + '?v=' + encodeURIComponent(j.v) + (location.hash || ''));
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+
 <title>احجز دورك | بيت الشفاء</title>
 <meta name="description" content="احجز دورك في عيادة بيت الشفاء — د. هشام أحمد عبدالنعيم، أخصائي أمراض الباطنة. اختار ميعادك من ٥ لـ ١١ مساءً وابعت بياناتك في دقيقة.">
 <meta name="theme-color" content="#0a6a66">
@@ -18,8 +40,8 @@
 <link rel="icon" href="assets/img/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="assets/img/favicon.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/booking.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261218205713">
+<link rel="stylesheet" href="assets/css/booking.css?v=20261218205713">
 <script>document.documentElement.className += ' js revealed';</script>
 </head>
 <body class="book-body">
@@ -173,8 +195,8 @@
   </div>
 </footer>
 
-<script src="assets/js/motion.js" defer></script>
-<script src="assets/js/booking.js" defer></script>
+<script src="assets/js/motion.js?v=20261218205713" defer></script>
+<script src="assets/js/booking.js?v=20261218205713" defer></script>
 
 </body>
 </html>
