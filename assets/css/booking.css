@@ -308,7 +308,8 @@
 
 /* ---------- زرار «احجز» في الهيرو ---------- */
 .btn-book{background:var(--yellow);color:#3a2f00;box-shadow:0 12px 26px rgba(240,192,0,.30)}
-.hero-side .cta{width:100%;flex-wrap:nowrap;gap:8px}
+.hero-side{width:100%}
+.hero-side .cta{width:100%;max-width:380px;margin-inline:auto;flex-wrap:nowrap;gap:8px}
 .hero-side .cta .btn{min-width:0;flex:1 1 0;padding:12px 6px;font-size:.95rem;gap:6px}
 .hero-side .cta .btn svg{width:17px;height:17px;flex:0 0 17px}
 .hero-side .cta .btn-book svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
