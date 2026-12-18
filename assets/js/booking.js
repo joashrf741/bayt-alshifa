@@ -28,7 +28,7 @@ var CONFIG = {
   var CLINIC = {
     openHour: 17,       /* ٥ مساءً */
     closeHour: 23,      /* ١١ مساءً */
-    step: 15,           /* كل ربع ساعة */
+    step: 30,           /* كل نص ساعة */
     days: 7,            /* أيام متاحة للحجز قدام */
     maxImages: 10,
     maxSide: 1500,      /* أقصى طول للصورة بعد الضغط */
@@ -120,7 +120,7 @@ var CONFIG = {
 
     el.slots.innerHTML = '';
 
-    for (var m = CLINIC.openHour * 60; m < CLINIC.closeHour * 60; m += CLINIC.step) {
+    for (var m = CLINIC.openHour * 60; m <= CLINIC.closeHour * 60; m += CLINIC.step) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'slot';
@@ -139,7 +139,7 @@ var CONFIG = {
     if (!open) {
       el.slotNote.textContent = 'مفيش مواعيد فاضلة ' + (isToday ? 'النهاردة' : 'في اليوم ده') + ' — اختار يوم تاني.';
     } else {
-      el.slotNote.textContent = 'العيادة شغالة يوميًا من ٥ لـ ١١ مساءً — المواعيد كل ربع ساعة.';
+      el.slotNote.textContent = 'العيادة شغالة يوميًا من ٥ لـ ١١ مساءً — المواعيد كل نص ساعة.';
     }
   }
 
