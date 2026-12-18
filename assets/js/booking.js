@@ -1,0 +1,485 @@
+/* ============================================================
+   بيت الشفاء — صفحة الحجز
+   كل الإعدادات في CONFIG اللي تحت. عدّلها وبس.
+   ============================================================ */
+
+var CONFIG = {
+
+  /* رقم واتساب العيادة اللي هيوصل عليه الحجز — صيغة دولية،
+     من غير + ومن غير 00. مثال: '201099639498' */
+  clinicPhone: '',
+
+  /* مفتاح CallMeBot للرقم اللي فوق. بيوصلك من واتساب بعد ما تبعت
+     رسالة التفعيل للرقم بتاع CallMeBot. */
+  callmebotKey: '',
+
+  /* مفتاح imgbb لرفع صور التحاليل (مجاني من api.imgbb.com).
+     لو سايبه فاضي، الصور بتترفع على خدمة مجانية تانية. */
+  imgbbKey: ''
+};
+
+(function () {
+  'use strict';
+
+  var CLINIC = {
+    openHour: 17,       /* ٥ مساءً */
+    closeHour: 23,      /* ١١ مساءً */
+    step: 15,           /* كل ربع ساعة */
+    days: 7,            /* أيام متاحة للحجز قدام */
+    maxImages: 10,
+    maxSide: 1500,      /* أقصى طول للصورة بعد الضغط */
+    quality: 0.72,
+    storeKey: 'bshifa_bookings_v1'
+  };
+
+  var FREE_IMAGE_API = 'https://catbox.moe/user/api.php';
+
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  var DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR.charAt(+d); }); }
+  function $(id) { return document.getElementById(id); }
+
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var el = {
+    form: $('bookForm'), dates: $('dates'), slots: $('slots'), slotNote: $('slotNote'),
+    upGrid: $('upGrid'), upAdd: $('upAdd'), files: $('fFiles'), upCount: $('upCount'),
+    err: $('formErr'), btn: $('submitBtn'), btnTxt: $('submitTxt'), btnIco: $('submitIco'),
+    done: $('done'), doneNum: $('doneNum'), doneText: $('doneText'), doneSub: $('doneSub'),
+    again: $('againBtn'),
+    name: $('fName'), age: $('fAge'), addr: $('fAddr'), phone: $('fPhone'),
+    allergy: $('fAllergy'), meds: $('fMeds'), chronic: $('fChronic'), labs: $('fLabs')
+  };
+
+  var state = { day: null, slot: null, images: [], busy: false, skipImages: false };
+
+  /* ---------- تواريخ وأوقات ---------- */
+
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function sameDay(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
+  function dayShort(d) { return ar(d.getDate()) + '/' + ar(d.getMonth() + 1); }
+
+  function fmtTime(h, m) {
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return ar(hh) + ':' + (m < 10 ? '٠' + ar(m) : ar(m)) + ' م';
+  }
+
+  function dayLabelFor(i, d) {
+    if (i === 0) return 'النهاردة';
+    if (i === 1) return 'بكرة';
+    return DAYS[d.getDay()];
+  }
+
+  function labelForDay(d) {
+    var today = startOfDay(new Date());
+    var diff = Math.round((d - today) / 86400000);
+    if (diff === 0) return 'النهاردة';
+    if (diff === 1) return 'بكرة';
+    return DAYS[d.getDay()];
+  }
+
+  /* ---------- اليوم والمواعيد ---------- */
+
+  function buildDates() {
+    var today = startOfDay(new Date());
+    var frag = document.createDocumentFragment();
+    el.dates.innerHTML = '';
+    for (var i = 0; i < CLINIC.days; i++) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'date-chip';
+      b.setAttribute('aria-pressed', sameDay(d, state.day) ? 'true' : 'false');
+      b.innerHTML = '<span>' + dayLabelFor(i, d) + '</span><small>' + dayShort(d) + '</small>';
+      b.addEventListener('click', pickDate(d));
+      frag.appendChild(b);
+    }
+    el.dates.appendChild(frag);
+  }
+
+  function pickDate(d) {
+    return function () {
+      state.day = d;
+      state.slot = null;
+      buildDates();
+      buildSlots();
+    };
+  }
+
+  function buildSlots() {
+    var now = new Date();
+    var isToday = sameDay(state.day, now);
+    var nowMin = now.getHours() * 60 + now.getMinutes() + 10;
+    var frag = document.createDocumentFragment();
+    var open = 0;
+
+    el.slots.innerHTML = '';
+
+    for (var m = CLINIC.openHour * 60; m < CLINIC.closeHour * 60; m += CLINIC.step) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slot';
+      b.textContent = fmtTime(Math.floor(m / 60), m % 60);
+      if (isToday && m <= nowMin) {
+        b.disabled = true;
+      } else {
+        open++;
+      }
+      b.setAttribute('aria-pressed', state.slot === m ? 'true' : 'false');
+      b.addEventListener('click', pickSlot(m));
+      frag.appendChild(b);
+    }
+    el.slots.appendChild(frag);
+
+    if (!open) {
+      el.slotNote.textContent = 'مفيش مواعيد فاضلة ' + (isToday ? 'النهاردة' : 'في اليوم ده') + ' — اختار يوم تاني.';
+    } else {
+      el.slotNote.textContent = 'العيادة شغالة يوميًا من ٥ لـ ١١ مساءً — المواعيد كل ربع ساعة.';
+    }
+  }
+
+  function pickSlot(m) {
+    return function () {
+      state.slot = m;
+      var chips = el.slots.querySelectorAll('.slot');
+      for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', 'false');
+      this.setAttribute('aria-pressed', 'true');
+    };
+  }
+
+  /* ---------- الصور ---------- */
+
+  function renderThumbs() {
+    var olds = el.upGrid.querySelectorAll('.thumb');
+    for (var i = 0; i < olds.length; i++) olds[i].parentNode.removeChild(olds[i]);
+
+    state.images.forEach(function (item) {
+      var box = document.createElement('div');
+      box.className = 'thumb';
+      var img = document.createElement('img');
+      img.src = item.preview;
+      img.alt = 'صورة تحاليل';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.setAttribute('aria-label', 'شيل الصورة');
+      del.textContent = '×';
+      del.addEventListener('click', function () {
+        var at = state.images.indexOf(item);
+        if (at > -1) state.images.splice(at, 1);
+        try { URL.revokeObjectURL(item.preview); } catch (e) {}
+        renderThumbs();
+      });
+      box.appendChild(img);
+      box.appendChild(del);
+      el.upGrid.insertBefore(box, el.upAdd);
+    });
+
+    el.upAdd.classList.toggle('off', state.images.length >= CLINIC.maxImages);
+    el.upCount.textContent = state.images.length
+      ? ar(state.images.length) + ' من ' + ar(CLINIC.maxImages) + ' صور'
+      : '';
+  }
+
+  function addFiles(list) {
+    var room = CLINIC.maxImages - state.images.length;
+    var files = [].slice.call(list || []);
+    var added = 0;
+    for (var i = 0; i < files.length && added < room; i++) {
+      var f = files[i];
+      if (!/^image\//.test(f.type)) continue;
+      state.images.push({ file: f, preview: URL.createObjectURL(f) });
+      added++;
+    }
+    if (files.length > room) {
+      showErr('أقصى عدد صور ' + ar(CLINIC.maxImages) + ' — خدنا أول ' + ar(room) + '.');
+    }
+    renderThumbs();
+  }
+
+  function compress(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var scale = Math.min(1, CLINIC.maxSide / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (blob) {
+            if (blob) resolve(blob); else reject(new Error('compress'));
+          }, 'image/jpeg', CLINIC.quality);
+        } catch (e) { reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('read')); };
+      img.src = url;
+    });
+  }
+
+  function uploadImgbb(blob) {
+    var fd = new FormData();
+    fd.append('image', blob, 'lab.jpg');
+    return fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(CONFIG.imgbbKey), {
+      method: 'POST', body: fd
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.data && j.data.url) return j.data.url;
+      if (j && j.data && j.data.display_url) return j.data.display_url;
+      throw new Error('imgbb');
+    });
+  }
+
+  function uploadFree(blob) {
+    var fd = new FormData();
+    fd.append('reqtype', 'fileupload');
+    fd.append('fileToUpload', blob, 'lab.jpg');
+    return fetch(FREE_IMAGE_API, { method: 'POST', body: fd })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        t = (t || '').trim();
+        if (/^https?:\/\/\S+$/.test(t)) return t;
+        throw new Error('upload');
+      });
+  }
+
+  function uploadOne(blob) {
+    return CONFIG.imgbbKey ? uploadImgbb(blob) : uploadFree(blob);
+  }
+
+  function uploadAll() {
+    var list = state.images.slice();
+    var urls = [];
+    var i = 0;
+    function next() {
+      if (i >= list.length) return Promise.resolve(urls);
+      el.upCount.textContent = 'بترفع الصور ' + ar(i + 1) + ' من ' + ar(list.length) + '…';
+      return compress(list[i].file).then(uploadOne).then(function (u) {
+        urls.push(u);
+        i++;
+        return next();
+      });
+    }
+    return next();
+  }
+
+  /* ---------- البيانات ---------- */
+
+  function val(node) { return (node.value || '').replace(/\s+/g, ' ').trim(); }
+
+  function cleanPhone(v) {
+    var d = (v || '').replace(/[^\d]/g, '');
+    if (d.indexOf('0020') === 0) d = d.slice(4);
+    else if (d.indexOf('20') === 0 && d.length === 12) d = d.slice(2);
+    if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
+    return d;
+  }
+
+  function readForm() {
+    return {
+      name: val(el.name),
+      age: val(el.age),
+      address: val(el.addr),
+      phone: val(el.phone),
+      phoneClean: cleanPhone(val(el.phone)),
+      allergy: val(el.allergy),
+      meds: val(el.meds),
+      chronic: val(el.chronic),
+      labs: val(el.labs)
+    };
+  }
+
+  function markBad(node, bad) {
+    var f = node.closest ? node.closest('.field') : null;
+    if (f) f.classList.toggle('bad', !!bad);
+  }
+
+  function validate(d) {
+    markBad(el.name, false); markBad(el.age, false); markBad(el.addr, false); markBad(el.phone, false);
+    if (d.name.length < 3) { markBad(el.name, true); return { msg: 'اكتب اسمك بالكامل.', focus: el.name }; }
+    var age = parseInt(d.age, 10);
+    if (!age || age < 1 || age > 120) { markBad(el.age, true); return { msg: 'اكتب السن بالأرقام.', focus: el.age }; }
+    if (d.address.length < 5) { markBad(el.addr, true); return { msg: 'اكتب العنوان بالتفصيل.', focus: el.addr }; }
+    if (!/^01[0125]\d{8}$/.test(d.phoneClean)) { markBad(el.phone, true); return { msg: 'رقم التليفون مش مظبوط — اكتبه ١١ رقم، زي 01012345678.', focus: el.phone }; }
+    if (state.slot === null) { return { msg: 'اختار ميعاد من المواعيد المتاحة.', focus: null }; }
+    return null;
+  }
+
+  /* ---------- رقم الحجز ---------- */
+
+  function nextNumber(key) {
+    var store = {};
+    try { store = JSON.parse(localStorage.getItem(CLINIC.storeKey) || '{}') || {}; } catch (e) { store = {}; }
+    var n = (parseInt(store[key], 10) || 0) + 1;
+    store[key] = n;
+    try { localStorage.setItem(CLINIC.storeKey, JSON.stringify(store)); } catch (e) {}
+    return n;
+  }
+
+  /* ---------- رسالة واتساب ---------- */
+
+  function buildMessage(rec, d, urls) {
+    var L = [];
+    L.push('حجز جديد — بيت الشفاء');
+    L.push('رقم الحجز: ' + rec.num);
+    L.push('الميعاد: ' + rec.dayLabel + ' ' + rec.dayShort + ' — ' + rec.timeLabel);
+    L.push('الاسم: ' + d.name);
+    L.push('السن: ' + d.age);
+    L.push('التليفون: ' + d.phoneClean);
+    L.push('العنوان: ' + d.address);
+    if (d.allergy) L.push('حساسية: ' + d.allergy);
+    if (d.meds) L.push('أدوية: ' + d.meds);
+    if (d.chronic) L.push('أمراض مزمنة: ' + d.chronic);
+    if (d.labs) L.push('تحاليل سابقة: ' + d.labs);
+    if (urls && urls.length) {
+      L.push('صور (' + urls.length + '):');
+      for (var i = 0; i < urls.length; i++) L.push((i + 1) + ') ' + urls[i]);
+    } else {
+      L.push('صور: مفيش');
+    }
+    return L.join('\n');
+  }
+
+  function ping(url) {
+    try { var i = new Image(); i.src = url; } catch (e) {}
+  }
+
+  function sendWhatsApp(text) {
+    if (!CONFIG.clinicPhone || !CONFIG.callmebotKey) return;
+    var url = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(CONFIG.clinicPhone) +
+              '&text=' + encodeURIComponent(text) +
+              '&apikey=' + encodeURIComponent(CONFIG.callmebotKey);
+    try {
+      fetch(url, { mode: 'no-cors', cache: 'no-store', keepalive: true })
+        .catch(function () { ping(url); });
+    } catch (e) {
+      ping(url);
+    }
+  }
+
+  /* ---------- الشاشة ---------- */
+
+  function showErr(html) {
+    el.err.innerHTML = html;
+    el.err.hidden = false;
+  }
+  function hideErr() {
+    el.err.hidden = true;
+    el.err.innerHTML = '';
+  }
+
+  function setBusy(on) {
+    el.btn.disabled = !!on;
+    el.btn.classList.toggle('busy', !!on);
+    el.btnTxt.textContent = on ? 'بنجهّز حجزك…' : 'احجز';
+  }
+
+  function countTo(node, target) {
+    if (reduce) { node.textContent = ar(target); return; }
+    var dur = 700, t0 = 0;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      node.textContent = ar(Math.max(1, Math.round(target * eased)));
+      if (p < 1) window.requestAnimationFrame(step);
+      else node.textContent = ar(target);
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function showDone(rec) {
+    el.form.hidden = true;
+    el.done.hidden = false;
+    el.doneNum.textContent = '٠';
+    el.doneText.textContent = 'رقمك ' + ar(rec.num) + ' — تعالى ' + rec.timeLabel;
+    el.doneSub.textContent = rec.dayLabel + ' ' + rec.dayShort;
+    countTo(el.doneNum, rec.num);
+    try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function resetAll() {
+    el.form.reset();
+    state.slot = null;
+    state.images = [];
+    state.skipImages = false;
+    renderThumbs();
+    el.form.hidden = false;
+    el.done.hidden = true;
+    hideErr();
+    setBusy(false);
+    state.day = startOfDay(new Date());
+    buildDates();
+    buildSlots();
+    markBad(el.name, false); markBad(el.age, false); markBad(el.addr, false); markBad(el.phone, false);
+    try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  /* ---------- الحجز ---------- */
+
+  function submit() {
+    if (state.busy) return;
+    var d = readForm();
+    var problem = validate(d);
+    if (problem) {
+      showErr(problem.msg);
+      if (problem.focus) {
+        try { problem.focus.focus(); problem.focus.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {}
+      } else {
+        try { el.slots.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {}
+      }
+      return;
+    }
+    hideErr();
+    state.busy = true;
+    setBusy(true);
+
+    var jobs = (state.skipImages || !state.images.length) ? Promise.resolve([]) : uploadAll();
+
+    jobs.then(function (urls) {
+      var key = dayKey(state.day);
+      var num = nextNumber(key);
+      var rec = {
+        num: num,
+        timeLabel: fmtTime(Math.floor(state.slot / 60), state.slot % 60),
+        dayLabel: labelForDay(state.day),
+        dayShort: dayShort(state.day),
+        dateKey: key
+      };
+      rec.message = buildMessage(rec, d, urls);
+      state.busy = false;
+      setBusy(false);
+      showDone(rec);
+      sendWhatsApp(rec.message);
+    }, function () {
+      state.busy = false;
+      setBusy(false);
+      showErr('مش قادرين نرفع الصور دلوقتي — يا إما تجرّب تاني، يا إما تكمل من غير صور. ' +
+              '<button type="button" id="skipBtn">كمّل من غير صور</button>');
+      var skip = $('skipBtn');
+      if (skip) skip.addEventListener('click', function () { state.skipImages = true; submit(); });
+    });
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+
+  el.form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+  el.again.addEventListener('click', resetAll);
+  el.files.addEventListener('change', function () {
+    addFiles(el.files.files);
+    el.files.value = '';
+  });
+
+  state.day = startOfDay(new Date());
+  buildDates();
+  buildSlots();
+})();
