@@ -533,7 +533,7 @@ main{position:relative;z-index:1}
 }
 .urgent::before{
   content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(112deg,rgba(255,210,0,0) 28%,rgba(255,210,0,.22) 48%,rgba(255,210,0,0) 68%);
+  background:linear-gradient(108deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.10) 47%,rgba(255,210,0,.10) 51%,rgba(255,210,0,0) 64%);
   transform:translate3d(-130%,0,0);
   animation:sheen 5.6s ease-in-out infinite;
 }
