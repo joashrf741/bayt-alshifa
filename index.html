@@ -75,6 +75,8 @@ setTimeout(function(){
 </head>
 <body>
 
+<div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro-logo"><img src="assets/img/logo.png" alt="" width="320" height="308"></div>
 </div>
@@ -139,37 +141,50 @@ setTimeout(function(){
   <section class="panel">
     <div class="wrap">
 
-      <div class="block">
+      <div class="block block-urgent" data-rv="big">
+        <a class="urgent" href="tel:01099639498" aria-label="كشوفات الطوارئ — اتصال 01099639498">
+          <span class="urgent-txt">
+            <span class="urgent-head">
+              <span class="urgent-dot" aria-hidden="true"></span>
+              <strong class="urgent-title">كشوفات الطوارئ</strong>
+            </span>
+            <span class="urgent-line">للحظة اللي مفيش فيها وقت للانتظار</span>
+          </span>
+          <span class="urgent-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l1.9-1.9c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1-8.3 0-15-6.7-15-15 0-.6.4-1 1-1h3.1c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2 1.9z"/></svg></span>
+        </a>
+      </div>
+
+      <div class="block" data-rv>
         <h2 class="h2"><span class="tick"></span> الخدمات</h2>
         <ul class="services">
-          <li>
+          <li data-rv>
             <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6.5 9.6 17 4 11.4l1.6-1.6 4 4L18.4 5z"/></svg></span>
             <span>متابعة مرضى السكر والضغط</span>
           </li>
-          <li>
+          <li data-rv>
             <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6.5 9.6 17 4 11.4l1.6-1.6 4 4L18.4 5z"/></svg></span>
             <span>أمراض الجهاز الهضمي</span>
           </li>
-          <li>
+          <li data-rv>
             <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6.5 9.6 17 4 11.4l1.6-1.6 4 4L18.4 5z"/></svg></span>
             <span>أمراض الكبد</span>
           </li>
         </ul>
       </div>
 
-      <div class="block">
+      <div class="block" data-rv>
         <h2 class="h2"><span class="tick"></span> المواعيد</h2>
-        <div class="hours-card">
+        <div class="hours-card" data-rv>
           <span class="clock">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3v5.4l4.2 2.5 1-1.7-3.2-1.9V7z"/></svg>
           </span>
-          <p>يوميًا من ٥ مساءً إلى ١١ مساءً</p>
+          <p>يوميًا من <span class="num" data-count="5">٥</span> مساءً إلى <span class="num" data-count="11">١١</span> مساءً</p>
         </div>
       </div>
 
-      <div class="block">
+      <div class="block" data-rv>
         <h2 class="h2"><span class="tick"></span> العنوان</h2>
-        <div class="addr-card">
+        <div class="addr-card" data-rv>
           <span class="pin">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
           </span>
@@ -177,7 +192,7 @@ setTimeout(function(){
         </div>
       </div>
 
-      <div class="block contact-block">
+      <div class="block contact-block" data-rv>
         <a class="phone-big" href="tel:01099639498" dir="ltr">01099639498</a>
         <div class="cta">
           <a class="btn btn-call" href="tel:01099639498">
@@ -197,7 +212,7 @@ setTimeout(function(){
 </main>
 
 <footer class="foot">
-  <div class="wrap">
+  <div class="wrap" data-rv>
     <img class="foot-logo" src="assets/img/logo.png" alt="لوجو بيت الشفاء" width="320" height="308">
     <p class="foot-name">بيت الشفاء</p>
     <p class="latin">Bayt Al-Shifa</p>
@@ -218,6 +233,7 @@ setTimeout(function(){
 </div>
 
 <script src="assets/js/intro.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
 
 </body>
 </html>
