@@ -13,8 +13,8 @@ var CONFIG = {
      رسالة التفعيل للرقم بتاع CallMeBot. */
   callmebotKey: '',
 
-  /* مفتاح imgbb لرفع صور التحاليل (مجاني من api.imgbb.com).
-     لو سايبه فاضي، الصور بتترفع على خدمة مجانية تانية. */
+  /* مفتاح imgbb لرفع صور التحاليل — مجاني، بتجيبه من api.imgbb.com.
+     لو سايبه فاضي، رفع الصور بيتقفل والباقي شغال عادي. */
   imgbbKey: ''
 };
 
@@ -31,8 +31,6 @@ var CONFIG = {
     quality: 0.72,
     storeKey: 'bshifa_bookings_v1'
   };
-
-  var FREE_IMAGE_API = 'https://catbox.moe/user/api.php';
 
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -53,7 +51,7 @@ var CONFIG = {
     allergy: $('fAllergy'), meds: $('fMeds'), chronic: $('fChronic'), labs: $('fLabs')
   };
 
-  var state = { day: null, slot: null, images: [], busy: false, skipImages: false };
+  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, canUpload: !!CONFIG.imgbbKey };
 
   /* ---------- تواريخ وأوقات ---------- */
 
@@ -177,10 +175,10 @@ var CONFIG = {
       el.upGrid.insertBefore(box, el.upAdd);
     });
 
-    el.upAdd.classList.toggle('off', state.images.length >= CLINIC.maxImages);
+    el.upAdd.classList.toggle('off', !state.canUpload || state.images.length >= CLINIC.maxImages);
     el.upCount.textContent = state.images.length
       ? ar(state.images.length) + ' من ' + ar(CLINIC.maxImages) + ' صور'
-      : '';
+      : (state.canUpload ? '' : 'رفع الصور مش متاح دلوقتي — تقدر تحجز عادي من غير صور.');
   }
 
   function addFiles(list) {
@@ -239,21 +237,8 @@ var CONFIG = {
     });
   }
 
-  function uploadFree(blob) {
-    var fd = new FormData();
-    fd.append('reqtype', 'fileupload');
-    fd.append('fileToUpload', blob, 'lab.jpg');
-    return fetch(FREE_IMAGE_API, { method: 'POST', body: fd })
-      .then(function (r) { return r.text(); })
-      .then(function (t) {
-        t = (t || '').trim();
-        if (/^https?:\/\/\S+$/.test(t)) return t;
-        throw new Error('upload');
-      });
-  }
-
   function uploadOne(blob) {
-    return CONFIG.imgbbKey ? uploadImgbb(blob) : uploadFree(blob);
+    return uploadImgbb(blob);
   }
 
   function uploadAll() {
@@ -482,4 +467,5 @@ var CONFIG = {
   state.day = startOfDay(new Date());
   buildDates();
   buildSlots();
+  renderThumbs();
 })();

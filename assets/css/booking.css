@@ -46,6 +46,11 @@
 
 /* ---------- صفحة الحجز ---------- */
 .bookpage{position:relative;z-index:1;padding:20px 0 34px}
+.topbar-back{
+  background:rgba(255,255,255,.14);color:#fff;
+  border:1px solid rgba(255,255,255,.30);box-shadow:none;
+}
+.topbar-back svg{width:16px;height:16px}
 .topbar-back span{direction:rtl;font-feature-settings:normal}
 
 .page-head{text-align:center;padding:4px 0 20px}
@@ -214,10 +219,13 @@
 .done-badge svg{width:32px;height:32px;fill:none;stroke:var(--teal-700);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .done-title{margin:0;font-size:1.05rem;font-weight:900;color:#4a7d79;letter-spacing:.02em}
 .done-num{
-  display:block;margin:2px 0 0;
-  font-size:clamp(3.2rem,17vw,4.6rem);font-weight:900;line-height:1;
-  color:var(--teal-800);font-feature-settings:"tnum";
-  text-shadow:0 10px 26px rgba(5,60,58,.14);
+  display:grid;place-items:center;
+  width:96px;height:96px;margin:6px auto 2px;border-radius:50%;
+  background:linear-gradient(140deg,var(--yellow),var(--yellow-deep));
+  color:#3a2f00;font-size:2.9rem;font-weight:900;line-height:1;
+  font-feature-settings:"tnum";
+  box-shadow:0 14px 30px rgba(240,192,0,.36);
+  animation:pop .55s cubic-bezier(.22,.9,.3,1.35) .16s both;
 }
 .done-text{
   margin:10px 0 0;font-size:1.14rem;font-weight:900;color:var(--teal-800);line-height:1.6;
@@ -225,7 +233,7 @@
 .done-sub{margin:4px 0 0;font-size:.95rem;font-weight:700;color:#6d908d}
 .done .cta{margin-top:20px}
 .done-note{margin:16px 0 0;font-size:.82rem;font-weight:700;color:#93aeab}
-.btn-ghost{background:var(--teal-100);color:var(--teal-800);box-shadow:none}
+.btn-ghost{background:var(--white);color:var(--teal-800);box-shadow:none;border:2px solid var(--teal-100)}
 
 /* ---------- footer مختصر ---------- */
 .foot-mini{padding:22px 0 26px}
