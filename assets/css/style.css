@@ -447,7 +447,6 @@ html.revealed .hero-side{opacity:1;transform:none;transition-delay:1.02s}
 @keyframes blobC{from{transform:translate3d(-4vmax,3vmax,0) scale(.94)}to{transform:translate3d(5vmax,-6vmax,0) scale(1.12)}}
 .fx-paused .bgfx i,
 .fx-paused .shape,
-.fx-paused .hero-photo img,
 .fx-paused .urgent,
 .fx-paused .urgent *{animation-play-state:paused!important}
 
@@ -464,8 +463,6 @@ main{position:relative;z-index:1}
 @keyframes drift2{from{transform:rotate(18deg) translate3d(0,0,0)}to{transform:rotate(10deg) translate3d(14px,-18px,0)}}
 @keyframes drift3{from{transform:rotate(45deg) translate3d(0,0,0)}to{transform:rotate(60deg) translate3d(-10px,-12px,0)}}
 @keyframes drift4{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-18px,-14px,0) scale(1.12)}}
-.hero-photo img{animation:floaty 8s ease-in-out infinite}
-@keyframes floaty{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-9px,0)}}
 
 /* ---------- scroll reveal ---------- */
 .js [data-rv]{
