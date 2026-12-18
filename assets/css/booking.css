@@ -279,3 +279,28 @@
 .services li:nth-child(3n+1){--d:0ms}
 .services li:nth-child(3n+2){--d:90ms}
 .services li:nth-child(3n+3){--d:180ms}
+
+
+/* ---------- الهيرو: سطر الكشوفات والزيارات ---------- */
+.hero-line{
+  margin:10px 0 0;font-weight:800;font-size:.95rem;line-height:1.6;
+  color:#dff5f1;text-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+@media (min-width:920px){ .hero-line{font-size:1.02rem} }
+
+/* ---------- كارت الطوارئ: سطر الزيارات + قايمة الخدمات ---------- */
+.urgent-sub{
+  margin:6px 0 0;font-weight:800;font-size:.86rem;color:#c8ece6;line-height:1.6;
+}
+.urgent-list{
+  list-style:none;margin:10px 0 0;padding:0;
+  display:grid;gap:5px;
+}
+.urgent-list li{
+  display:flex;align-items:center;gap:8px;
+  font-weight:800;font-size:.85rem;color:#f0fbf9;line-height:1.5;
+}
+.urgent-list li::before{
+  content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;
+  background:var(--yellow);
+}
