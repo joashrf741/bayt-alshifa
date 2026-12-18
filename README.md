@@ -6,28 +6,16 @@
 ## شكل الفولدر
 
 ```
-bayt-alshifa/
-├── index.html          الصفحة الرئيسية
-├── 404.html            صفحة "الصفحة مش موجودة"
-├── robots.txt
-├── sitemap.xml
+bayt-alshifa-site/
+├── index.html
 ├── README.md
 └── assets/
     ├── css/style.css
-    ├── js/intro.js     أنيميشن دخول الهيرو (اللوجو يلف ويطلع للهيدر)
     ├── fonts/cairo-arabic.woff2
     ├── fonts/cairo-latin.woff2
-    └── img/
-        ├── logo.png            اللوجو (شفاف)
-        ├── doctor.png/.webp    صورة د. هشام كاملة
-        ├── og-cover.jpg        صورة معاينة اللينك 1200×630
-        ├── favicon-32.png
-        ├── favicon-16.png
-        ├── favicon.png
-        └── apple-touch-icon.png
+    ├── img/doctor.png
+    └── img/logo.png
 ```
-
-الأنيميشن بيتوقف تلقائيًا لو الجهاز مفعّل عليه "تقليل الحركة" (`prefers-reduced-motion`).
 
 ## تجربة سريعة على جهازك
 

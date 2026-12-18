@@ -97,7 +97,7 @@ html.intro-running .brand-logo{opacity:0}
 }
 .brand-text{display:flex;flex-direction:column;line-height:1.25}
 .brand-text strong{font-size:1.15rem;font-weight:900;letter-spacing:0}
-.brand-text .latin{font-size:.6rem;letter-spacing:.22em;color:var(--yellow);font-weight:700}
+.brand-text .latin{font-size:.68rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
 
 .topbar-call{
   display:inline-flex;align-items:center;gap:7px;
@@ -313,7 +313,7 @@ html.revealed .hero-side{opacity:1;transform:none;transition-delay:1.02s}
   filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));
 }
 .foot-name{margin:0;font-weight:900;font-size:1.3rem;color:var(--white)}
-.foot .latin{display:block;font-size:.62rem;letter-spacing:.24em;color:var(--yellow);font-weight:700}
+.foot .latin{display:block;font-size:.7rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
 .foot-doc{margin:10px 0 0;font-weight:700;font-size:.95rem;color:#c7e7e2}
 .foot-phone{margin:6px 0 0}
 .foot-phone a{color:var(--yellow);font-weight:900;text-decoration:none;font-size:1.05rem}
@@ -405,7 +405,7 @@ html.revealed .hero-side{opacity:1;transform:none;transition-delay:1.02s}
 .nf{max-width:520px}
 .nf-logo{width:96px;height:auto;margin:0 auto 12px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.3))}
 .nf-name{margin:0;font-weight:900;font-size:1.5rem}
-.nf-body .latin{display:block;font-size:.64rem;letter-spacing:.24em;color:var(--yellow);font-weight:700}
+.nf-body .latin{display:block;font-size:.72rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
 .nf-code{
   margin:26px 0 0;font-size:clamp(4rem,20vw,6rem);font-weight:900;line-height:1;
   color:var(--yellow);text-shadow:0 12px 30px rgba(0,0,0,.25);
