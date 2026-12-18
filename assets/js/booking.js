@@ -7,7 +7,7 @@ var CONFIG = {
 
   /* رقم واتساب العيادة اللي هيوصل عليه الحجز — صيغة دولية،
      من غير + ومن غير 00. مثال: '201099639498' */
-  clinicPhone: '201229912801',
+  clinicPhone: '',
 
   /* مفتاح CallMeBot للرقم اللي فوق. بيوصلك من واتساب بعد ما تبعت
      رسالة التفعيل للرقم بتاع CallMeBot. */
@@ -28,7 +28,7 @@ var CONFIG = {
   var CLINIC = {
     openHour: 17,       /* ٥ مساءً */
     closeHour: 23,      /* ١١ مساءً */
-    step: 30,           /* كل نص ساعة */
+    step: 15,           /* كل ربع ساعة */
     days: 7,            /* أيام متاحة للحجز قدام */
     maxImages: 10,
     maxSide: 1500,      /* أقصى طول للصورة بعد الضغط */
@@ -120,7 +120,7 @@ var CONFIG = {
 
     el.slots.innerHTML = '';
 
-    for (var m = CLINIC.openHour * 60; m <= CLINIC.closeHour * 60; m += CLINIC.step) {
+    for (var m = CLINIC.openHour * 60; m < CLINIC.closeHour * 60; m += CLINIC.step) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'slot';
@@ -139,7 +139,7 @@ var CONFIG = {
     if (!open) {
       el.slotNote.textContent = 'مفيش مواعيد فاضلة ' + (isToday ? 'النهاردة' : 'في اليوم ده') + ' — اختار يوم تاني.';
     } else {
-      el.slotNote.textContent = 'العيادة شغالة يوميًا من ٥ لـ ١١ مساءً — المواعيد كل نص ساعة.';
+      el.slotNote.textContent = 'العيادة شغالة يوميًا من ٥ لـ ١١ مساءً — المواعيد كل ربع ساعة.';
     }
   }
 
@@ -255,7 +255,15 @@ var CONFIG = {
   }
 
   function uploadOne(blob) {
-    return CONFIG.imgbbKey ? uploadImgbb(blob) : uploadImgur(blob);
+    var tries = 0;
+    function attempt() {
+      var run = CONFIG.imgbbKey ? uploadImgbb : uploadImgur;
+      return run(blob).catch(function (e) {
+        if (++tries >= 2) throw e;
+        return new Promise(function (res) { setTimeout(res, 900); }).then(attempt);
+      });
+    }
+    return attempt();
   }
 
   function uploadAll() {
