@@ -213,15 +213,17 @@ select{width:100%;font-family:inherit;font-weight:700;font-size:1rem;color:var(-
   .form-note{font-size:.82rem;margin:12px 0}
 }
 
-/* لوجو الانترو: SVG طبقات (إيدين ← قوس ← بيت ← قلب) */
+/* لوجو الانترو: SVG طبقات (إيدين ← قوس ← بيت ← قلب)
+   الحركة CSS خالص، بتبدأ مع أول رسمة — مفيش انتظار لأي سكربت */
 .intro-logo svg{width:100%;height:auto;display:block}
-.intro-logo .ly{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scale(.9)}
-.intro-logo.play .ly-hands{opacity:1;transform:none;transition:opacity .24s ease,transform .3s cubic-bezier(.22,.8,.25,1)}
-.intro-logo.play .ly-arc{opacity:1;transform:none;transition:opacity .24s ease .12s,transform .3s cubic-bezier(.22,.8,.25,1) .12s}
-.intro-logo.play .ly-house{opacity:1;transform:none;transition:opacity .24s ease .24s,transform .3s cubic-bezier(.22,.8,.25,1) .24s}
-.intro-logo.play .ly-heart{opacity:1;transform:none;transition:opacity .24s ease .36s,transform .32s cubic-bezier(.22,.8,.25,1) .36s}
+.intro-logo .ly{opacity:1;transform-box:fill-box;transform-origin:50% 50%}
+.intro-logo .ly-hands{animation:lyIn .3s cubic-bezier(.22,.8,.25,1) both}
+.intro-logo .ly-arc{animation:lyIn .3s cubic-bezier(.22,.8,.25,1) .12s both}
+.intro-logo .ly-house{animation:lyIn .3s cubic-bezier(.22,.8,.25,1) .24s both}
+.intro-logo .ly-heart{animation:lyIn .32s cubic-bezier(.22,.8,.25,1) .36s both}
+@keyframes lyIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .intro-logo .ly{opacity:1;transform:none}
+  .intro-logo .ly{animation:none!important;opacity:1;transform:none}
 }
 
 /* ---------- إعادة التحميل: مفيش تهنيجة ----------
@@ -266,3 +268,7 @@ html.band .hero::after{animation:bandSweep .58s cubic-bezier(.4,.6,.25,1) forwar
 @media (max-width:560px){
   .promo{font-size:.8rem;padding:6px 10px}
 }
+
+/* صورة الدكتور تظهر لوحدها لما تجهز — مش بتوقف أي حاجة */
+.hero-photo img{transition:opacity .35s ease}
+.hero-photo img.img-pending{opacity:0}

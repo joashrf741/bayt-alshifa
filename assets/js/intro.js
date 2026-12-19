@@ -57,7 +57,6 @@
     if (started || finished) return;
     started = true;
 
-    if (wrap.classList) wrap.classList.add('play');
     var box = wrap.getBoundingClientRect();
     var target = hlogo ? hlogo.getBoundingClientRect() : null;
     if (!target || !box.width || !box.height || !wrap.animate) { finish(); return; }
@@ -102,19 +101,7 @@
     }
   }
 
-  /* الصور والفونتس جاهزة قبل ما الحركة تبدأ (بحد أقصى 200 مللي) */
-  var jobs = [];
-  /* صورة الدكتور تتحمّل وتتفك قبل ما الستارة تشيل — مفيش تجميد بعد الحركة */
-  var docImg = document.querySelector('.hero-photo img');
-  if (docImg && docImg.decode) jobs.push(docImg.decode().catch(function () {}));
-  var logoImg = wrap.querySelector('img');
-  if (logoImg && logoImg.decode) jobs.push(logoImg.decode().catch(function () {}));
-  if (document.fonts && document.fonts.ready) jobs.push(document.fonts.ready.catch(function () {}));
-  var go = function () { window.setTimeout(start, 60); };
-  if (jobs.length) {
-    Promise.all(jobs).then(go);
-    window.setTimeout(go, 800);
-  } else {
-    go();
-  }
+  /* مفيش أي انتظار: الحركة تبدأ فورًا. الصور والفونتس بتحمّل في الخلفية
+     ومش بتوقف أي حاجة — أول رسمة بتظهر في نفس اللحظة. */
+  window.setTimeout(start, 0);
 })();

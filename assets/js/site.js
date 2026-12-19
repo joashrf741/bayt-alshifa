@@ -220,4 +220,16 @@
       }
     };
   })();
+
+  /* ---------- ١١) صورة الهيرو: تظهر لما تجهز من غير ما توقف الصفحة ---------- */
+  (function heroImg() {
+    var img = document.querySelector('.hero-photo img');
+    if (!img || !img.classList) return;
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add('img-pending');
+    function done() { img.classList.remove('img-pending'); }
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
+  })();
+
 })();
