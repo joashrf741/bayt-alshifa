@@ -28,6 +28,10 @@
   root.classList.add('intro-running');
   document.body.style.overflow = 'hidden';
 
+  /* الهيرو يبقى جاهز ومستقر تحت الانترو من أول لحظة —
+     مفيش حركة محتوى بعد ما الطبقة تختفي */
+  reveal();
+
   intro.addEventListener('click', finish);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish();
@@ -61,8 +65,6 @@
       { duration: 460, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }
     );
 
-    // start revealing the hero while the overlay is still fading out
-    window.setTimeout(reveal, 240);
 
     anim.onfinish = function () {
       if (hlogo) hlogo.style.opacity = '1';
