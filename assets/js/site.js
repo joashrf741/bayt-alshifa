@@ -13,7 +13,7 @@
     wrap.setAttribute('aria-hidden', 'true');
 
     var v = document.createElement('video');
-    v.src = 'assets/video/intro.mp4';
+    v.src = 'assets/video/intro.mp4?v=2';
     v.muted = true;
     v.defaultMuted = true;
     v.playsInline = true;
