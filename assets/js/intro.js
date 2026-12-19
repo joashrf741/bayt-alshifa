@@ -68,28 +68,21 @@
       if (hlogo) { hlogo.style.transition = 'none'; hlogo.style.opacity = '1'; }
       root.classList.remove('intro-running');
 
-      /* بعد فريمين (لوجو الهيدر اترسم فعلًا): الستارة تشيل والهيرو يبدأ يدخل حركته */
+      /* الهيرو يبدأ يدخل حركته في نفس الفريم، وبعد فريم كمان الستارة تشيل —
+         فاللي بيظهر تحت الستارة وهي بتختفي هو أول عناصر الهيرو، مفيش لحظة فاضية */
+      reveal();
+      var call = document.querySelector('.topbar-call');
+      if (call) call.classList.add('call-pulse');
       window.requestAnimationFrame(function () {
         window.requestAnimationFrame(function () {
           if (intro) intro.classList.add('done');
-          reveal();
           document.body.style.overflow = '';
-          window.setTimeout(cleanup, 420);
+          window.setTimeout(cleanup, 480);
         });
       });
     };
   }
 
-  /* الصور والفونتس جاهزة قبل ما الحركة تبدأ (بحد أقصى 200 مللي) */
-  var jobs = [];
-  var logoImg = wrap.querySelector('img');
-  if (logoImg && logoImg.decode) jobs.push(logoImg.decode().catch(function () {}));
-  if (document.fonts && document.fonts.ready) jobs.push(document.fonts.ready.catch(function () {}));
-  var go = function () { window.setTimeout(start, 60); };
-  if (jobs.length) {
-    Promise.all(jobs).then(go);
-    window.setTimeout(go, 200);
-  } else {
-    go();
-  }
+  /* اللوجو يبدأ يبان على طول — مفيش ثانية شاشة فاضية في الأول */
+  window.setTimeout(start, 20);
 })();
