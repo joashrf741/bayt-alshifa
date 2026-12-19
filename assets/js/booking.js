@@ -34,6 +34,7 @@ var CONFIG = {
     closeHour: 23,      /* ١١ مساءً */
     step: 30,           /* كل نص ساعة */
     days: 7,            /* أيام متاحة للحجز قدام */
+    closedDay: 5,       /* الجمعة إجازة — 5 = الجمعة */
     maxImages: 10,
     maxSide: 1500,      /* أقصى طول للصورة بعد الضغط */
     quality: 0.72,
@@ -61,7 +62,7 @@ var CONFIG = {
     service: $('fService'), sendWa: $('sendWa')
   };
 
-  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, canUpload: !!(CONFIG.allowUploads && (CONFIG.imgbbKey || CONFIG.imgurClientId)) };
+  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, taken: {}, canUpload: !!(CONFIG.allowUploads && (CONFIG.imgbbKey || CONFIG.imgurClientId)) };
 
   /* ---------- تواريخ وأوقات ---------- */
 
@@ -91,17 +92,30 @@ var CONFIG = {
 
   /* ---------- اليوم والمواعيد ---------- */
 
-  function buildDates() {
+  function isClosed(d) { return d.getDay() === CLINIC.closedDay; }
+
+  /* أيام الفتح الجاية — بنشيل يوم الإجازة من القايمة خالص */
+  function openDays(count) {
     var today = startOfDay(new Date());
+    var out = [];
+    for (var i = 0; i < count + 3 && out.length < count; i++) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+      if (!isClosed(d)) out.push(d);
+    }
+    return out;
+  }
+
+  function buildDates() {
+    var days = openDays(CLINIC.days);
     var frag = document.createDocumentFragment();
     el.dates.innerHTML = '';
-    for (var i = 0; i < CLINIC.days; i++) {
-      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i];
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'date-chip';
       b.setAttribute('aria-pressed', sameDay(d, state.day) ? 'true' : 'false');
-      b.innerHTML = '<span>' + dayLabelFor(i, d) + '</span><small>' + dayShort(d) + '</small>';
+      b.innerHTML = '<span>' + labelForDay(d) + '</span><small>' + dayShort(d) + '</small>';
       b.addEventListener('click', pickDate(d));
       frag.appendChild(b);
     }
@@ -112,14 +126,22 @@ var CONFIG = {
     return function () {
       state.day = d;
       state.slot = null;
+      state.taken = {};
       buildDates();
       buildSlots();
+      loadTaken();
     };
   }
 
   function buildSlots() {
     var now = new Date();
     var isToday = sameDay(state.day, now);
+
+    if (isClosed(state.day)) {
+      el.slots.innerHTML = '';
+      el.slotNote.textContent = 'الجمعة إجازة — العيادة مقفولة. اختار يوم تاني.';
+      return;
+    }
     var nowMin = now.getHours() * 60 + now.getMinutes() + 10;
     var frag = document.createDocumentFragment();
     var open = 0;
@@ -127,6 +149,8 @@ var CONFIG = {
     el.slots.innerHTML = '';
 
     for (var m = CLINIC.openHour * 60; m <= CLINIC.closeHour * 60; m += CLINIC.step) {
+      /* الميعاد المحجوز بيختفي من القايمة خالص */
+      if (state.taken[m]) continue;
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'slot';
@@ -454,9 +478,11 @@ var CONFIG = {
     el.done.hidden = true;
     hideErr();
     setBusy(false);
-    state.day = startOfDay(new Date());
+    state.day = openDays(1)[0] || startOfDay(new Date());
+    state.taken = {};
     buildDates();
     buildSlots();
+    loadTaken();
     markBad(el.name, false); markBad(el.age, false); markBad(el.addr, false); markBad(el.phone, false);
     try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
@@ -496,6 +522,32 @@ var CONFIG = {
 
   /* ---------- السيرفر (Apps Script) ---------- */
 
+  function toMin(v) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || ''));
+    if (!m) return null;
+    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  }
+
+  /* بيسأل السيرفر عن المواعيد المحجوزة في اليوم المختار ويشيلها من القايمة */
+  function loadTaken() {
+    var url = apiUrl();
+    if (!url) return;
+    var key = dayKey(state.day);
+    var day = state.day;
+    jsonp(url + (url.indexOf('?') > -1 ? '&' : '?') + 'date=' + encodeURIComponent(key), 9000).then(function (res) {
+      if (!sameDay(day, state.day)) return;
+      var map = {};
+      if (res && res.ok && res.taken) {
+        for (var i = 0; i < res.taken.length; i++) {
+          var m = toMin(res.taken[i]);
+          if (m !== null) map[m] = 1;
+        }
+      }
+      state.taken = map;
+      buildSlots();
+    }, function () {});
+  }
+
   function apiUrl() {
     var c = window.CLINIC_API || {};
     return String(c.bookingUrl || '').trim();
@@ -508,6 +560,7 @@ var CONFIG = {
     bad_phone: 'رقم التليفون مش مظبوط — اكتبه ١١ رقم.',
     bad_service: 'اختار الخدمة المطلوبة.',
     bad_date: 'اليوم اللي اخترته مش متاح — اختار يوم تاني.',
+    closed_day: 'الجمعة إجازة — العيادة مقفولة. اختار يوم تاني.',
     bad_slot: 'الميعاد اللي اخترته مش متاح — اختار ميعاد تاني.',
     busy: 'السيرفر مشغول دلوقتي — جرّب تاني بعد لحظة.'
   };
@@ -539,6 +592,7 @@ var CONFIG = {
   }
 
   function finish(rec, d, urls) {
+    if (rec.server && state.slot !== null) state.taken[state.slot] = 1;
     rec.urls = urls;
     rec.message = buildMessage(rec, d, urls);
     state.busy = false;
@@ -704,8 +758,9 @@ var CONFIG = {
 
   if (el.trialNote && apiUrl()) el.trialNote.hidden = true;
 
-  state.day = startOfDay(new Date());
+  state.day = openDays(1)[0] || startOfDay(new Date());
   buildDates();
   buildSlots();
+  loadTaken();
   renderThumbs();
 })();

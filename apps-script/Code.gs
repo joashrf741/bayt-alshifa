@@ -23,7 +23,8 @@ var CFG = {
   OPEN_HOUR: 17,      /* ٥ مساءً */
   CLOSE_HOUR: 23,     /* ١١ مساءً */
   STEP_MIN: 30,       /* كل نص ساعة */
-  DAYS_AHEAD: 30      /* أقصى حد للحجز قدام */
+  DAYS_AHEAD: 30,     /* أقصى حد للحجز قدام */
+  CLOSED_DAY: 5       /* الجمعة إجازة (0=الأحد … 5=الجمعة) */
 };
 
 var HEADERS = ['التسجيل', 'كود الحجز', 'رقم اليوم', 'اليوم', 'التاريخ', 'الميعاد',
@@ -101,12 +102,14 @@ function handle_(b) {
     var code = makeCode_(d.date, num);
     var notified = notify_(msg_(d, code, num, isNew));
 
-    sh.appendRow([
+    /* الأحدث فوق: بنحط الصف الجديد تحت العناوين مباشرة */
+    if (sh.getLastRow() >= 1) sh.insertRowAfter(1);
+    sh.getRange(2, 1, 1, HEADERS.length).setValues([[
       now_(), code, num, d.dayLabel, "'" + d.date, "'" + d.slot, d.service, d.name, d.age,
       "'" + d.phone, d.address, d.allergy, d.meds, d.chronic, d.labs,
       (d.images || []).join('\n'), 'مؤكد', notified ? 'اتبعت' : 'لأ',
       d.clientId, isNew ? 'أيوه' : 'لأ'
-    ]);
+    ]]);
 
     return { ok: true, code: code, num: num, isNew: isNew, date: d.date, slot: d.slot, notified: notified };
   } finally {
@@ -148,6 +151,7 @@ function validate_(d) {
   var today = parseDay_(Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd'));
   var diff = Math.round((when.getTime() - today.getTime()) / 86400000);
   if (diff < 0 || diff > CFG.DAYS_AHEAD) return 'bad_date';
+  if (when.getUTCDay() === CFG.CLOSED_DAY) return 'closed_day';
 
   var mins = slotMinutes_(d.slot);
   if (mins === null) return 'bad_slot';
@@ -202,6 +206,7 @@ function getSheet_() {
     sh.setColumnWidth(13, 140);
     sh.setColumnWidth(14, 140);
     sh.setColumnWidth(15, 140);
+    formatSheet_(sh);
   }
   return sh;
 }
@@ -342,8 +347,47 @@ function parseBody_(e) {
 /* شغّل دي مرة واحدة بعد ما تحط SHEET_ID — بتعمل التاب والعناوين */
 function setup() {
   var sh = getSheet_();
+  formatSheet_(sh);
   Logger.log('جاهز: ' + sh.getName() + ' — ' + sh.getParent().getUrl());
   return sh.getParent().getUrl();
+}
+
+/* ترتيب الشيت: عناوين واضحة، تجميد، عرض أعمدة، فلتر، وتلوين الصفوف */
+function formatSheet_(sh) {
+  var cols = HEADERS.length;
+  var rows = Math.max(sh.getLastRow(), 2);
+
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, cols)
+    .setFontWeight('bold').setFontColor('#ffffff').setBackground('#0a6a66')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setRowHeight(1, 38);
+
+  var widths = [150, 130, 80, 90, 100, 90, 120, 150, 60, 120, 240, 140, 140, 140, 140, 180, 90, 110, 150, 80];
+  for (var i = 0; i < cols; i++) {
+    sh.setColumnWidth(i + 1, widths[i] || 120);
+  }
+
+  sh.getRange(1, 1, rows, cols)
+    .setVerticalAlignment('top')
+    .setBorder(true, true, true, true, true, true, '#d8e6e4', SpreadsheetApp.BorderStyle.SOLID);
+
+  try {
+    var old = sh.getFilter();
+    if (old) old.remove();
+  } catch (e) {}
+  try {
+    sh.getRange(1, 1, Math.max(sh.getLastRow(), 2), cols).createFilter();
+  } catch (e) {}
+
+  try {
+    var bandings = sh.getBandings();
+    for (var b = 0; b < bandings.length; b++) bandings[b].remove();
+    sh.getRange(1, 1, Math.max(sh.getLastRow(), 2), cols)
+      .applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false);
+  } catch (e) {}
+
+  return sh;
 }
 
 /* تجربة الإشعار: شغّل دي وشوف رسالة في تليجرام */
