@@ -16,5 +16,5 @@ window.CLINIC_API = {
      فاضي = الحجز شغال بالطريقة القديمة (رقم على الجهاز + رسالة واتساب).
      مليان = الحجز بيتسجل على السيرفر، والمريض بياخد رقم حجز حقيقي.
      الخطوات كلها في apps-script/README.md */
-  bookingUrl: ''
+  bookingUrl: 'https://script.google.com/macros/s/AKfycby81pA_ZIbDCT5gRqnMKFB7fNTHBZV__v6AB8MPV2T0uDQQ6VCNI0YZXxweMCnza8sQaw/exec'
 };

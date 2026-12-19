@@ -79,9 +79,9 @@ function handle_(b) {
       }
     }
 
-    /* الميعاد محجوز؟ */
+    /* الميعاد محجوز؟ (بنقارن بالدقايق عشان صيغة الوقت في الشيت مش مضمونة) */
     for (var j = 0; j < rows.length; j++) {
-      if (rows[j].date === d.date && rows[j].slot === d.slot && rows[j].status !== 'ملغي') {
+      if (rows[j].date === d.date && sameSlot_(rows[j].slot, d.slot) && rows[j].status !== 'ملغي') {
         return { ok: false, error: 'slot_taken' };
       }
     }
@@ -102,7 +102,7 @@ function handle_(b) {
     var notified = notify_(msg_(d, code, num, isNew));
 
     sh.appendRow([
-      now_(), code, num, d.dayLabel, d.date, d.slot, d.service, d.name, d.age,
+      now_(), code, num, d.dayLabel, "'" + d.date, "'" + d.slot, d.service, d.name, d.age,
       "'" + d.phone, d.address, d.allergy, d.meds, d.chronic, d.labs,
       (d.images || []).join('\n'), 'مؤكد', notified ? 'اتبعت' : 'لأ',
       d.clientId, isNew ? 'أيوه' : 'لأ'
@@ -162,6 +162,12 @@ function slotMinutes_(slot) {
   var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
   if (h > 23 || mi > 59) return null;
   return h * 60 + mi;
+}
+
+function sameSlot_(a, b) {
+  var ma = slotMinutes_(a), mb = slotMinutes_(b);
+  if (ma !== null && mb !== null) return ma === mb;
+  return String(a) === String(b);
 }
 
 function parseDay_(key) {
