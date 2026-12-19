@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  /* ---------- ٠) إنترو أول ما الموقع يفتح — مرة واحدة في الجلسة ---------- */
+  /* ---------- ٠) إنترو أول ما الموقع يفتح — الفيديو نفسه بصوته، مرة واحدة في الجلسة ---------- */
   (function intro() {
     if (!document.documentElement.className.match(/bs-intro-on/)) return;
 
@@ -13,21 +13,35 @@
     wrap.setAttribute('aria-hidden', 'true');
 
     var v = document.createElement('video');
-    v.src = 'assets/video/intro.mp4?v=2';
-    v.muted = true;
-    v.defaultMuted = true;
+    v.src = 'assets/video/intro.mp4?v=3';
     v.playsInline = true;
     v.preload = 'auto';
-    v.setAttribute('muted', '');
     v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
+
+    var soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.className = 'bs-intro-sound';
+    soundBtn.setAttribute('aria-label', 'تشغيل الصوت');
+    soundBtn.innerHTML = '\uD83D\uDD0A <span>تشغيل الصوت</span>';
+
+    var skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'bs-intro-skip';
+    skipBtn.setAttribute('aria-label', 'تخطي');
+    skipBtn.innerHTML = '\u2715';
+
     wrap.appendChild(v);
+    wrap.appendChild(soundBtn);
+    wrap.appendChild(skipBtn);
     document.body.appendChild(wrap);
 
-    var done = false;
+    var done = false, safety = null;
     function end() {
       if (done) return;
       done = true;
+      if (safety) clearTimeout(safety);
+      try { clearTimeout(kick); } catch (e) {}
       wrap.className = 'bs-intro out';
       document.documentElement.className = document.documentElement.className.replace(/\s*bs-intro-on/g, '');
       setTimeout(function () {
@@ -35,15 +49,45 @@
         try { v.pause(); } catch (e) {}
       }, 460);
     }
+    var started = false;
+    /* لو الفيديو ماشتغلش في أول ٣ ثواني (نت بطيء أو الملف مش راضي يحمّل) الصفحة تفتح عادي */
+    var kick = setTimeout(function () { if (!started) end(); }, 3000);
+    function arm() {
+      var ms = (v.duration && isFinite(v.duration) ? v.duration * 1000 : 7000) + 1500;
+      if (safety) clearTimeout(safety);
+      safety = setTimeout(end, ms);
+    }
+    function startMuted() {
+      v.muted = true;
+      v.setAttribute('muted', '');
+      soundBtn.className = 'bs-intro-sound on';
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { if (!started) end(); });
+    }
 
+    v.addEventListener('playing', function () {
+      started = true;
+      clearTimeout(kick);
+      arm();
+    });
     v.addEventListener('ended', end);
     v.addEventListener('error', end);
+    skipBtn.addEventListener('click', end);
+    soundBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      v.muted = false;
+      v.removeAttribute('muted');
+      v.volume = 1;
+      soundBtn.className = 'bs-intro-sound';
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    });
 
+    /* جرّب الصوت الأول، ولو المتصفح رفض شغّله صامت وكمّل عادي */
     var play = v.play();
-    if (play && play.catch) play.catch(function () {});
-
-    /* شبكة أمان: لو الفيديو ماشتغلش أو النت بطيء، الموقع يظهر عادي */
-    setTimeout(end, 2800);
+    if (play && play.catch) {
+      play.catch(function () { if (!done) startMuted(); });
+    }
   })();
 
   var WA = '201099639498';
