@@ -30,6 +30,7 @@ var CFG = {
 /* أعمدة الحساب — بعد أعمدة الحجز، مش بتأثر على كود الكتابة */
 var EXTRA = ['المبلغ', 'المدفوع', 'المتبقي', 'طريقة الدفع'];
 var DEFAULT_FEE = 100;   /* سعر الكشف الافتراضي — بيتعدل من الشيت */
+var SERVICES = ['كشف عام', 'متابعة سكر وضغط', 'الجهاز الهضمي والقولون والكبد', 'الزيارات المنزلية'];   /* سعر الكشف الافتراضي — بيتعدل من الشيت */
 
 var HEADERS = ['التسجيل', 'كود الحجز', 'رقم اليوم', 'اليوم', 'التاريخ', 'الميعاد',
                'الخدمة', 'الاسم', 'السن', 'التليفون', 'العنوان', 'حساسية', 'أدوية',
@@ -173,6 +174,7 @@ function validate_(d) {
   if (d.address.length < 5) return 'bad_address';
   if (!/^01[0125]\d{8}$/.test(d.phone)) return 'bad_phone';
   if (!d.service) return 'bad_service';
+  if (SERVICES.indexOf(d.service) < 0) return 'bad_service';
 
   var when = parseDay_(d.date);
   if (!when) return 'bad_date';
