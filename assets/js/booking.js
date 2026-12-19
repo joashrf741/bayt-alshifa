@@ -54,6 +54,7 @@ var CONFIG = {
     upGrid: $('upGrid'), upAdd: $('upAdd'), files: $('fFiles'), upCount: $('upCount'),
     err: $('formErr'), btn: $('submitBtn'), btnTxt: $('submitTxt'), btnIco: $('submitIco'),
     done: $('done'), doneNum: $('doneNum'), doneText: $('doneText'), doneSub: $('doneSub'),
+    doneCode: $('doneCode'), doneNote: $('doneNote'), trialNote: document.querySelector('.trial-note'),
     again: $('againBtn'),
     name: $('fName'), age: $('fAge'), addr: $('fAddr'), phone: $('fPhone'),
     allergy: $('fAllergy'), meds: $('fMeds'), chronic: $('fChronic'), labs: $('fLabs'),
@@ -347,7 +348,8 @@ var CONFIG = {
   function buildMessage(rec, d, urls) {
     var L = [];
     L.push('حجز جديد — بيت الشفاء');
-    L.push('رقم الحجز: ' + rec.num);
+    if (rec.code) L.push('كود الحجز: ' + rec.code + ' (رقم ' + ar(rec.num) + ')');
+    else L.push('رقم الحجز: ' + rec.num);
     L.push('الميعاد: ' + rec.dayLabel + ' ' + rec.dayShort + ' — ' + rec.timeLabel);
     L.push('الخدمة: ' + (d.service || 'مش محددة'));
     L.push('الاسم: ' + d.name);
@@ -422,8 +424,24 @@ var CONFIG = {
     el.doneNum.textContent = '٠';
     el.doneText.textContent = 'رقمك ' + ar(rec.num) + ' — تعالى ' + rec.timeLabel;
     el.doneSub.textContent = rec.dayLabel + ' ' + rec.dayShort;
+    if (el.doneCode) {
+      if (rec.code) {
+        el.doneCode.textContent = 'كود الحجز ' + rec.code;
+        el.doneCode.hidden = false;
+      } else {
+        el.doneCode.textContent = '';
+        el.doneCode.hidden = true;
+      }
+    }
+    if (el.doneNote) {
+      el.doneNote.textContent = rec.server
+        ? 'صوّر الشاشة دي. أي تغيير هنكلمك عليه على ' + rec.phone + '.'
+        : 'صوّر الشاشة دي، أو خد رقمك معاك.';
+    }
     countTo(el.doneNum, rec.num);
-    try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    /* نودّي المريض على كارت التأكيد نفسه — الرقم والكود لازم يبانوا على طول */
+    try { el.done.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
+    catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
   }
 
   function resetAll() {
@@ -465,25 +483,7 @@ var CONFIG = {
     var jobs = (state.skipImages || !state.images.length) ? Promise.resolve([]) : uploadAll();
 
     jobs.then(function (urls) {
-      var key = dayKey(state.day);
-      var num = nextNumber(key);
-      var rec = {
-        num: num,
-        timeLabel: fmtTime(Math.floor(state.slot / 60), state.slot % 60),
-        dayLabel: labelForDay(state.day),
-        dayShort: dayShort(state.day),
-        dateKey: key
-      };
-      rec.urls = urls;
-      rec.message = buildMessage(rec, d, urls);
-      state.busy = false;
-      setBusy(false);
-      showDone(rec);
-      sendWhatsApp(rec.message);
-      if (el.sendWa) {
-        el.sendWa.href = 'https://wa.me/' + CONFIG.clinicPhone + '?text=' + encodeURIComponent(rec.message);
-      }
-      try { if (window.ClinicStats) window.ClinicStats.bump(); } catch (e) {}
+      sendWith(d, urls);
     }, function () {
       state.busy = false;
       setBusy(false);
@@ -491,6 +491,205 @@ var CONFIG = {
               '<button type="button" id="skipBtn">كمّل من غير صور</button>');
       var skip = $('skipBtn');
       if (skip) skip.addEventListener('click', function () { state.skipImages = true; submit(); });
+    });
+  }
+
+  /* ---------- السيرفر (Apps Script) ---------- */
+
+  function apiUrl() {
+    var c = window.CLINIC_API || {};
+    return String(c.bookingUrl || '').trim();
+  }
+
+  var ERR_TEXT = {
+    bad_name: 'اكتب اسمك بالكامل.',
+    bad_age: 'اكتب السن بالأرقام.',
+    bad_address: 'اكتب العنوان بالتفصيل.',
+    bad_phone: 'رقم التليفون مش مظبوط — اكتبه ١١ رقم.',
+    bad_service: 'اختار الخدمة المطلوبة.',
+    bad_date: 'اليوم اللي اخترته مش متاح — اختار يوم تاني.',
+    bad_slot: 'الميعاد اللي اخترته مش متاح — اختار ميعاد تاني.',
+    busy: 'السيرفر مشغول دلوقتي — جرّب تاني بعد لحظة.'
+  };
+
+  function makeClientId() {
+    return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function baseRec() {
+    return {
+      timeLabel: fmtTime(Math.floor(state.slot / 60), state.slot % 60),
+      dayLabel: labelForDay(state.day),
+      dayShort: dayShort(state.day),
+      dateKey: dayKey(state.day)
+    };
+  }
+
+  function payload(d, urls, clientId) {
+    var hh = Math.floor(state.slot / 60), mm = state.slot % 60;
+    return {
+      name: d.name, age: d.age, address: d.address, phone: d.phoneClean,
+      service: d.service, allergy: d.allergy, meds: d.meds, chronic: d.chronic, labs: d.labs,
+      date: dayKey(state.day),
+      slot: (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm,
+      dayLabel: labelForDay(state.day),
+      images: urls || [],
+      clientId: clientId
+    };
+  }
+
+  function finish(rec, d, urls) {
+    rec.urls = urls;
+    rec.message = buildMessage(rec, d, urls);
+    state.busy = false;
+    setBusy(false);
+    showDone(rec);
+    sendWhatsApp(rec.message);
+    if (el.sendWa) {
+      el.sendWa.href = 'https://wa.me/' + CONFIG.clinicPhone + '?text=' + encodeURIComponent(rec.message);
+    }
+    try { if (window.ClinicStats) window.ClinicStats.bump(); } catch (e) {}
+  }
+
+  function sendWith(d, urls) {
+    var url = apiUrl();
+    var rec = baseRec();
+    rec.phone = d.phoneClean;
+
+    /* مفيش سيرفر متظبط: نفس الطريقة القديمة — رقم على الجهاز + رسالة واتساب */
+    if (!url) {
+      rec.num = nextNumber(rec.dateKey);
+      finish(rec, d, urls);
+      return;
+    }
+
+    state.busy = true;
+    setBusy(true);
+    var clientId = makeClientId();
+    var sent = payload(d, urls, clientId);
+
+    postBooking(url, sent).then(function (res) {
+      if (res && res.ok) {
+        useServer(rec, res);
+        finish(rec, d, urls);
+        return;
+      }
+      if (res && res.error === 'slot_taken') { slotTaken(); return; }
+      if (res && res.error) { serverFail(rec, d, urls, res.error); return; }
+      recover(rec, d, urls, url, clientId);
+    }, function () {
+      recover(rec, d, urls, url, clientId);
+    });
+  }
+
+  function useServer(rec, res) {
+    rec.num = parseInt(res.num, 10) || 1;
+    rec.code = res.code || '';
+    rec.isNew = (res.isNew === true || res.isNew === false) ? res.isNew : null;
+    rec.server = true;
+  }
+
+  /* الرد ممكن يضيع (نت قطع أو المتصفح منع القراءة) والحجز يكون اتسجل.
+     بنسأل السيرفر بنفس المعرّف بدل ما نعمل حجز مكرر. */
+  function recover(rec, d, urls, url, clientId) {
+    lookup(url, clientId, [0, 2500, 6000]).then(function (res) {
+      if (res && res.ok) {
+        useServer(rec, res);
+        finish(rec, d, urls);
+      } else {
+        serverFail(rec, d, urls, 'net');
+      }
+    }, function () {
+      serverFail(rec, d, urls, 'net');
+    });
+  }
+
+  function postBooking(url, data) {
+    var opts = {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    };
+    var ctrl = null, timer = null;
+    try {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 20000);
+    } catch (e) {}
+    return fetch(url, opts).then(function (r) {
+      clearTimeout(timer);
+      return r.json();
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function jsonp(url, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var name = 'bshifaCb' + Math.random().toString(36).slice(2, 9);
+      var s = document.createElement('script');
+      var settled = false;
+      function cleanup() {
+        try { delete window[name]; } catch (e) { window[name] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[name] = function (data) { settled = true; cleanup(); resolve(data); };
+      s.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 'jsonp=' + name;
+      s.onerror = function () { if (!settled) { cleanup(); reject(new Error('jsonp')); } };
+      setTimeout(function () { if (!settled) { cleanup(); reject(new Error('timeout')); } }, timeoutMs || 9000);
+      document.head.appendChild(s);
+    });
+  }
+
+  function lookup(url, clientId, waits) {
+    var i = 0;
+    function attempt() {
+      var wait = waits[i++] || 0;
+      return new Promise(function (res) { setTimeout(res, wait); }).then(function () {
+        return jsonp(url + (url.indexOf('?') > -1 ? '&' : '?') + 'id=' + encodeURIComponent(clientId), 9000);
+      }).then(function (j) {
+        if (j && j.ok) return j;
+        if (i < waits.length) return attempt();
+        return j || { ok: false };
+      }, function (e) {
+        if (i < waits.length) return attempt();
+        throw e;
+      });
+    }
+    return attempt();
+  }
+
+  function slotTaken() {
+    var chips = el.slots.querySelectorAll('.slot');
+    for (var i = 0; i < chips.length; i++) {
+      if (chips[i].getAttribute('aria-pressed') === 'true') {
+        chips[i].disabled = true;
+        chips[i].setAttribute('aria-pressed', 'false');
+      }
+    }
+    state.slot = null;
+    state.busy = false;
+    setBusy(false);
+    showErr('الميعاد ده اتحجز قبل ما تبعت — اختار ميعاد تاني من اللي فاضل.');
+    try { el.slots.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {}
+  }
+
+  function serverFail(rec, d, urls, why) {
+    state.busy = false;
+    setBusy(false);
+    var head = ERR_TEXT[why] || 'مش قادرين نسجّل الحجز على السيرفر دلوقتي — يمكن النت قطع.';
+    showErr(head + ' <button type="button" id="retryBtn">جرّب تاني</button>' +
+            ' <button type="button" id="waBtn">ابعت الحجز على واتساب</button>');
+    var retry = $('retryBtn'), wa = $('waBtn');
+    if (retry) retry.addEventListener('click', function () { hideErr(); sendWith(d, urls); });
+    if (wa) wa.addEventListener('click', function () {
+      hideErr();
+      var local = baseRec();
+      local.phone = d.phoneClean;
+      local.num = nextNumber(local.dateKey);
+      finish(local, d, urls);
     });
   }
 
@@ -502,6 +701,8 @@ var CONFIG = {
     addFiles(el.files.files);
     el.files.value = '';
   });
+
+  if (el.trialNote && apiUrl()) el.trialNote.hidden = true;
 
   state.day = startOfDay(new Date());
   buildDates();

@@ -1,0 +1,360 @@
+/*************************************************************
+ * بيت الشفاء — استقبال الحجوزات
+ * Google Apps Script (Web App) + Google Sheet + إشعار تليجرام
+ *
+ * الإعداد مرة واحدة: شوف apps-script/README.md
+ * المفاتيح بتتحط في Script properties — مش في الكود ده.
+ *************************************************************/
+
+/* ====== الإعداد ======
+   الأفضل تحط القيم في: Project Settings → Script properties
+     SHEET_ID          = معرّف الشيت
+     TELEGRAM_TOKEN    = توكن البوت
+     TELEGRAM_CHAT_ID  = آيدي الشات اللي هيوصله الإشعار
+   اللي تحت ده بديل لو مش عايز تستخدم Script properties.
+   سايبه فاضي عن قصد — مفيش أي مفتاح في الكود. */
+var CFG = {
+  SHEET_ID: '',
+  TELEGRAM_TOKEN: '',
+  TELEGRAM_CHAT_ID: '',
+
+  TAB: 'الحجوزات',
+  TZ: 'Africa/Cairo',
+  OPEN_HOUR: 17,      /* ٥ مساءً */
+  CLOSE_HOUR: 23,     /* ١١ مساءً */
+  STEP_MIN: 30,       /* كل نص ساعة */
+  DAYS_AHEAD: 30      /* أقصى حد للحجز قدام */
+};
+
+var HEADERS = ['التسجيل', 'كود الحجز', 'رقم اليوم', 'اليوم', 'التاريخ', 'الميعاد',
+               'الخدمة', 'الاسم', 'السن', 'التليفون', 'العنوان', 'حساسية', 'أدوية',
+               'أمراض مزمنة', 'تحاليل سابقة', 'صور', 'الحالة', 'إشعار تليجرام',
+               'المعرّف', 'أول مرة'];
+
+/* ===================== نقطة الدخول ===================== */
+
+function doPost(e) {
+  try {
+    var out = handle_(parseBody_(e));
+    return json_(out);
+  } catch (err) {
+    return json_({ ok: false, error: 'server', message: String(err) });
+  }
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  try {
+    if (p.id) {
+      var found = byId_(String(p.id));
+      return out_(p, found ? okFrom_(found) : { ok: false, error: 'not_found' });
+    }
+    if (p.date) {
+      return out_(p, { ok: true, date: String(p.date), taken: takenSlots_(String(p.date)) });
+    }
+    return out_(p, { ok: true, service: 'bayt-alshifa', time: now_() });
+  } catch (err) {
+    return out_(p, { ok: false, error: 'server', message: String(err) });
+  }
+}
+
+/* ===================== الحجز ===================== */
+
+function handle_(b) {
+  var d = norm_(b);
+  var bad = validate_(d);
+  if (bad) return { ok: false, error: bad };
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return { ok: false, error: 'busy' };
+
+  try {
+    var sh = getSheet_();
+    var rows = readRows_(sh);
+
+    /* نفس الطلب اتبعت مرتين؟ رجّع نفس الحجز بدل ما نعمل حجز جديد */
+    if (d.clientId) {
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].clientId === d.clientId) return okFrom_(rows[i]);
+      }
+    }
+
+    /* الميعاد محجوز؟ */
+    for (var j = 0; j < rows.length; j++) {
+      if (rows[j].date === d.date && rows[j].slot === d.slot && rows[j].status !== 'ملغي') {
+        return { ok: false, error: 'slot_taken' };
+      }
+    }
+
+    /* رقم اليوم = أكبر رقم في نفس التاريخ + ١ */
+    var num = 1;
+    for (var k = 0; k < rows.length; k++) {
+      if (rows[k].date === d.date && rows[k].num >= num) num = rows[k].num + 1;
+    }
+
+    /* أول مرة؟ (نفس التليفون حجز قبل كده ولا لأ) */
+    var isNew = true;
+    for (var m = 0; m < rows.length; m++) {
+      if (rows[m].phone && rows[m].phone === d.phone) { isNew = false; break; }
+    }
+
+    var code = makeCode_(d.date, num);
+    var notified = notify_(msg_(d, code, num, isNew));
+
+    sh.appendRow([
+      now_(), code, num, d.dayLabel, d.date, d.slot, d.service, d.name, d.age,
+      "'" + d.phone, d.address, d.allergy, d.meds, d.chronic, d.labs,
+      (d.images || []).join('\n'), 'مؤكد', notified ? 'اتبعت' : 'لأ',
+      d.clientId, isNew ? 'أيوه' : 'لأ'
+    ]);
+
+    return { ok: true, code: code, num: num, isNew: isNew, date: d.date, slot: d.slot, notified: notified };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function norm_(b) {
+  b = b || {};
+  function s(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 200); }
+  return {
+    name: s(b.name, 80),
+    age: s(b.age, 4),
+    address: s(b.address, 300),
+    phone: s(b.phone, 20).replace(/[^\d]/g, ''),
+    allergy: s(b.allergy, 300),
+    meds: s(b.meds, 300),
+    chronic: s(b.chronic, 300),
+    labs: s(b.labs, 300),
+    service: s(b.service, 80),
+    date: s(b.date, 10),
+    slot: s(b.slot, 5),
+    dayLabel: s(b.dayLabel, 20),
+    clientId: s(b.clientId, 40),
+    images: (b.images && b.images.length ? b.images : []).slice(0, 10).map(function (u) { return s(u, 400); })
+  };
+}
+
+function validate_(d) {
+  if (d.name.length < 3) return 'bad_name';
+  var age = parseInt(d.age, 10);
+  if (!age || age < 1 || age > 120) return 'bad_age';
+  if (d.address.length < 5) return 'bad_address';
+  if (!/^01[0125]\d{8}$/.test(d.phone)) return 'bad_phone';
+  if (!d.service) return 'bad_service';
+
+  var when = parseDay_(d.date);
+  if (!when) return 'bad_date';
+  var today = parseDay_(Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd'));
+  var diff = Math.round((when.getTime() - today.getTime()) / 86400000);
+  if (diff < 0 || diff > CFG.DAYS_AHEAD) return 'bad_date';
+
+  var mins = slotMinutes_(d.slot);
+  if (mins === null) return 'bad_slot';
+  if (mins < CFG.OPEN_HOUR * 60 || mins > CFG.CLOSE_HOUR * 60) return 'bad_slot';
+  if (mins % CFG.STEP_MIN !== 0) return 'bad_slot';
+  return null;
+}
+
+function slotMinutes_(slot) {
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(slot || ''));
+  if (!m) return null;
+  var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+  if (h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
+
+function parseDay_(key) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+  if (!m) return null;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+}
+
+function makeCode_(date, num) {
+  var ymd = String(date).slice(2).replace(/-/g, '');
+  var n = String(num);
+  while (n.length < 3) n = '0' + n;
+  return 'BS-' + ymd + '-' + n;
+}
+
+/* ===================== الشيت ===================== */
+
+function getSheet_() {
+  var id = prop_('SHEET_ID');
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('مفيش SHEET_ID — حطه في Script properties أو في CFG فوق.');
+
+  var sh = ss.getSheetByName(CFG.TAB);
+  if (!sh) sh = ss.insertSheet(CFG.TAB);
+
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#0a6a66').setFontColor('#ffffff');
+    sh.setColumnWidth(11, 220);
+    sh.setColumnWidth(12, 140);
+    sh.setColumnWidth(13, 140);
+    sh.setColumnWidth(14, 140);
+    sh.setColumnWidth(15, 140);
+  }
+  return sh;
+}
+
+function readRows_(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  return vals.map(function (r) {
+    return {
+      when: r[0], code: String(r[1] || ''), num: parseInt(r[2], 10) || 0,
+      dayLabel: String(r[3] || ''), date: asKey_(r[4]), slot: asSlot_(r[5]),
+      service: String(r[6] || ''), name: String(r[7] || ''), age: r[8],
+      phone: String(r[9] || '').replace(/[^\d]/g, ''), address: String(r[10] || ''),
+      status: String(r[16] || ''), clientId: String(r[18] || ''),
+      isNew: String(r[19] || '')
+    };
+  }).filter(function (r) { return r.code; });
+}
+
+function asKey_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, CFG.TZ, 'yyyy-MM-dd');
+  var s = String(v || '').trim();
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  return m ? m[1] + '-' + m[2] + '-' + m[3] : s;
+}
+
+function asSlot_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, CFG.TZ, 'HH:mm');
+  var s = String(v || '').trim();
+  var m = /^(\d{1,2}):(\d{2})/.exec(s);
+  if (!m) return s;
+  var h = m[1]; if (h.length < 2) h = '0' + h;
+  return h + ':' + m[2];
+}
+
+function takenSlots_(date) {
+  return readRows_(getSheet_()).filter(function (r) {
+    return r.date === date && r.status !== 'ملغي';
+  }).map(function (r) { return r.slot; });
+}
+
+function byId_(id) {
+  var rows = readRows_(getSheet_());
+  for (var i = 0; i < rows.length; i++) if (rows[i].clientId === id) return rows[i];
+  return null;
+}
+
+function okFrom_(r) {
+  return {
+    ok: true, code: r.code, num: r.num, date: r.date, slot: r.slot,
+    isNew: r.isNew === 'أيوه' ? true : (r.isNew === 'لأ' ? false : null),
+    again: true
+  };
+}
+
+/* ===================== تليجرام ===================== */
+
+function msg_(d, code, num, isNew) {
+  var L = [];
+  L.push('حجز جديد — بيت الشفاء');
+  L.push('كود الحجز: ' + code + '  (رقم ' + num + ')');
+  L.push('الميعاد: ' + (d.dayLabel ? d.dayLabel + ' ' : '') + d.date + ' — ' + d.slot);
+  L.push('الخدمة: ' + d.service);
+  L.push('الاسم: ' + d.name);
+  L.push('السن: ' + d.age);
+  L.push('التليفون: ' + d.phone);
+  L.push('العنوان: ' + d.address);
+  L.push('أول مرة: ' + (isNew ? 'أيوه' : 'لأ — حجز قبل كده'));
+  if (d.allergy) L.push('حساسية: ' + d.allergy);
+  if (d.meds) L.push('أدوية: ' + d.meds);
+  if (d.chronic) L.push('أمراض مزمنة: ' + d.chronic);
+  if (d.labs) L.push('تحاليل سابقة: ' + d.labs);
+  if (d.images && d.images.length) {
+    L.push('صور (' + d.images.length + '):');
+    for (var i = 0; i < d.images.length; i++) L.push((i + 1) + ') ' + d.images[i]);
+  }
+  return L.join('\n');
+}
+
+function notify_(text) {
+  var token = prop_('TELEGRAM_TOKEN');
+  var chat = prop_('TELEGRAM_CHAT_ID');
+  if (!token || !chat) return false;
+  try {
+    var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'post',
+      payload: { chat_id: chat, text: text, disable_web_page_preview: 'true' },
+      muteHttpExceptions: true
+    });
+    return res.getResponseCode() === 200;
+  } catch (err) {
+    return false;
+  }
+}
+
+/* ===================== أدوات ===================== */
+
+function prop_(k) {
+  var v = '';
+  try { v = PropertiesService.getScriptProperties().getProperty(k) || ''; } catch (e) {}
+  v = String(v).trim();
+  return v || String(CFG[k] || '').trim();
+}
+
+function now_() { return Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm:ss'); }
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* رد يدعم JSONP كمان — عشان الصفحة تقدر تقرا الرد حتى لو المتصفح منع CORS */
+function out_(p, obj) {
+  var s = JSON.stringify(obj);
+  if (p && p.jsonp && /^[A-Za-z_$][\w$]*$/.test(String(p.jsonp))) {
+    return ContentService.createTextOutput(String(p.jsonp) + '(' + s + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(obj);
+}
+
+function parseBody_(e) {
+  var raw = (e && e.postData && e.postData.contents) || '';
+  if (!raw) return (e && e.parameter) || {};
+  try { return JSON.parse(raw); } catch (err) {}
+  var out = {};
+  String(raw).split('&').forEach(function (kv) {
+    var i = kv.indexOf('=');
+    if (i > 0) {
+      out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent((kv.slice(i + 1) || '').replace(/\+/g, ' '));
+    }
+  });
+  return out;
+}
+
+/* ===================== تجربة ===================== */
+
+/* شغّل دي مرة واحدة بعد ما تحط SHEET_ID — بتعمل التاب والعناوين */
+function setup() {
+  var sh = getSheet_();
+  Logger.log('جاهز: ' + sh.getName() + ' — ' + sh.getParent().getUrl());
+  return sh.getParent().getUrl();
+}
+
+/* تجربة الإشعار: شغّل دي وشوف رسالة في تليجرام */
+function testTelegram() {
+  var ok = notify_('تجربة — بيت الشفاء\nلو الرسالة دي وصلتك، الإشعارات شغالة.');
+  Logger.log(ok ? 'وصلت' : 'مش راضية تبعت — راجع TELEGRAM_TOKEN و TELEGRAM_CHAT_ID');
+  return ok;
+}
+
+/* تجربة حجز كامل من غير الصفحة */
+function testBooking() {
+  var d = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd');
+  var out = handle_({
+    name: 'تجربة تجربة', age: '30', address: 'عنوان تجربة رقم ١', phone: '01012345678',
+    service: 'كشف', date: d, slot: '19:00', dayLabel: 'النهاردة',
+    allergy: '', meds: '', chronic: '', labs: '', clientId: 'test-' + Date.now(), images: []
+  });
+  Logger.log(JSON.stringify(out));
+  return out;
+}

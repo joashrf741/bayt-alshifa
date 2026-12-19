@@ -9,4 +9,12 @@
    (ب) Firebase Realtime Database (خطة مجانية)
        window.CLINIC_API = { type: 'firebase', db: 'https://xxxx-default-rtdb.firebaseio.com' };
 */
-window.CLINIC_API = { type: '', url: '', db: '' };
+window.CLINIC_API = {
+  type: '', url: '', db: '',
+
+  /* لينك الـ Web App بتاع Google Apps Script (بينتهي بـ /exec).
+     فاضي = الحجز شغال بالطريقة القديمة (رقم على الجهاز + رسالة واتساب).
+     مليان = الحجز بيتسجل على السيرفر، والمريض بياخد رقم حجز حقيقي.
+     الخطوات كلها في apps-script/README.md */
+  bookingUrl: ''
+};
