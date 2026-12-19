@@ -317,20 +317,76 @@ function msg_(d, code, num, isNew) {
   return L.join('\n');
 }
 
+/* مستقبلو الإشعارات: TELEGRAM_CHAT_IDS (مفصولين بفاصلة) وإلا TELEGRAM_CHAT_ID */
+function chatList_() {
+  var raw = prop_('TELEGRAM_CHAT_IDS') || prop_('TELEGRAM_CHAT_ID');
+  return String(raw).split(/[,\s;]+/).filter(function (x) { return !!x; });
+}
+
 function notify_(text) {
   var token = prop_('TELEGRAM_TOKEN');
-  var chat = prop_('TELEGRAM_CHAT_ID');
-  if (!token || !chat) return false;
-  try {
-    var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
-      method: 'post',
-      payload: { chat_id: chat, text: text, disable_web_page_preview: 'true' },
-      muteHttpExceptions: true
-    });
-    return res.getResponseCode() === 200;
-  } catch (err) {
-    return false;
+  var chats = chatList_();
+  if (!token || !chats.length) return false;
+  var okAny = false;
+  for (var i = 0; i < chats.length; i++) {
+    try {
+      var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+        method: 'post',
+        payload: { chat_id: chats[i], text: text, disable_web_page_preview: 'true' },
+        muteHttpExceptions: true
+      });
+      if (res.getResponseCode() === 200) okAny = true;
+    } catch (err) {}
   }
+  return okAny;
+}
+
+/* عرض الرسايل الجديدة اللي وصلت للبوت — عشان ناخد chat id لأي حد داس Start */
+function listChats() {
+  var token = prop_('TELEGRAM_TOKEN');
+  var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates', { muteHttpExceptions: true });
+  var txt = res.getContentText();
+  Logger.log(txt);
+  try {
+    var j = JSON.parse(txt);
+    var seen = {};
+    (j.result || []).forEach(function (u) {
+      var m = u.message || u.my_chat_member || u.edited_message;
+      if (!m || !m.chat) return;
+      seen[m.chat.id] = (m.chat.first_name || '') + ' ' + (m.chat.last_name || '') + ' @' + (m.chat.username || '') + ' | ' + m.chat.type;
+    });
+    Object.keys(seen).forEach(function (id) { Logger.log('CHAT ' + id + ' => ' + seen[id]); });
+    Logger.log('الحاليين: ' + chatList_().join(', '));
+  } catch (e) { Logger.log('parse error ' + e); }
+  return txt;
+}
+
+/* يضيف كل اللي عملوا Start للبوت (محادثات فردية) لقائمة الإشعارات */
+function addAllChats() {
+  var token = prop_('TELEGRAM_TOKEN');
+  var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates', { muteHttpExceptions: true });
+  var j = JSON.parse(res.getContentText());
+  var cur = chatList_();
+  (j.result || []).forEach(function (u) {
+    var m = u.message || u.my_chat_member || u.edited_message;
+    if (!m || !m.chat || m.chat.type !== 'private') return;
+    var id = String(m.chat.id);
+    if (cur.indexOf(id) < 0) cur.push(id);
+  });
+  PropertiesService.getScriptProperties().setProperty('TELEGRAM_CHAT_IDS', cur.join(','));
+  Logger.log('بقوا: ' + cur.join(', '));
+  return cur.join(',');
+}
+
+/* إضافة مستقبل جديد للقائمة من غير ما نلمس الموجود */
+function addRecipient(id) {
+  id = String(id || '').trim();
+  if (!id) return 'مفيش id';
+  var cur = chatList_();
+  if (cur.indexOf(id) < 0) cur.push(id);
+  PropertiesService.getScriptProperties().setProperty('TELEGRAM_CHAT_IDS', cur.join(','));
+  Logger.log('بقوا: ' + cur.join(', '));
+  return cur.join(',');
 }
 
 /* ===================== أدوات ===================== */

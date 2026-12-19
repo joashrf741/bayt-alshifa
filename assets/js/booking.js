@@ -62,7 +62,8 @@ var CONFIG = {
     service: $('fService'), sendWa: $('sendWa')
   };
 
-  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, taken: {}, canUpload: !!(CONFIG.allowUploads && (CONFIG.imgbbKey || CONFIG.imgurClientId)) };
+  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, taken: null, takenErr: false,
+                cache: {}, seq: 0, canUpload: !!(CONFIG.allowUploads && (CONFIG.imgbbKey || CONFIG.imgurClientId)) };
 
   /* ---------- تواريخ وأوقات ---------- */
 
@@ -126,16 +127,38 @@ var CONFIG = {
     return function () {
       state.day = d;
       state.slot = null;
-      state.taken = {};
-      buildDates();
-      buildSlots();
-      loadTaken();
+      var k = dayKey(d);
+      if (state.cache[k]) {
+        /* عندنا نتيجة محفوظة لليوم ده — بتظهر فورًا وبعدين بتتحدث في الخلفية */
+        state.taken = state.cache[k];
+        state.takenErr = false;
+        buildDates();
+        buildSlots();
+        loadTaken(true);
+      } else {
+        state.taken = null;
+        state.takenErr = false;
+        buildDates();
+        buildSlots();
+        loadTaken(false);
+      }
     };
   }
 
   function buildSlots() {
     var now = new Date();
     var isToday = sameDay(state.day, now);
+
+    /* لسه بنجيب مواعيد اليوم ده: منعرضش أي ميعاد قبل ما نعرف المحجوز */
+    if (state.taken === null) {
+      el.slots.innerHTML = '';
+      el.slotNote.innerHTML = state.takenErr
+        ? 'مش قادر أجيب المواعيد دلوقتي — <button type="button" class="slot-retry">جرّب تاني</button>'
+        : 'بيتم تحميل المواعيد المتاحة…';
+      var rb = el.slots.parentNode.querySelector('.slot-retry');
+      if (state.takenErr && rb) rb.addEventListener('click', function () { state.takenErr = false; buildSlots(); loadTaken(false); });
+      return;
+    }
 
     if (isClosed(state.day)) {
       el.slots.innerHTML = '';
@@ -480,7 +503,7 @@ var CONFIG = {
     hideErr();
     setBusy(false);
     state.day = openDays(1)[0] || startOfDay(new Date());
-    state.taken = {};
+    state.taken = null;
     buildDates();
     buildSlots();
     loadTaken();
@@ -530,12 +553,14 @@ var CONFIG = {
   }
 
   /* بيسأل السيرفر عن المواعيد المحجوزة في اليوم المختار ويشيلها من القايمة */
-  function loadTaken() {
+  function loadTaken(background) {
     var url = apiUrl();
-    if (!url) return;
+    if (!url) { state.taken = state.taken || {}; buildSlots(); return; }
     var key = dayKey(state.day);
     var day = state.day;
+    var my = ++state.seq;
     jsonp(url + (url.indexOf('?') > -1 ? '&' : '?') + 'date=' + encodeURIComponent(key), 9000).then(function (res) {
+      if (my !== state.seq) return;            /* رد قديم — آخر يوم اتختار هو اللي يظهر */
       if (!sameDay(day, state.day)) return;
       var map = {};
       if (res && res.ok && res.taken) {
@@ -544,9 +569,23 @@ var CONFIG = {
           if (m !== null) map[m] = 1;
         }
       }
+      state.cache[key] = map;
       state.taken = map;
+      state.takenErr = false;
       buildSlots();
-    }, function () {});
+    }, function () {
+      if (my !== state.seq) return;
+      if (state.cache[key]) {
+        /* النت قاطع — بنفضل نعرض آخر نسخة محفوظة لليوم ده */
+        state.taken = state.cache[key];
+        state.takenErr = true;
+        buildSlots();
+      } else {
+        state.taken = null;
+        state.takenErr = true;
+        buildSlots();
+      }
+    });
   }
 
   function apiUrl() {
@@ -593,7 +632,11 @@ var CONFIG = {
   }
 
   function finish(rec, d, urls) {
-    if (rec.server && state.slot !== null) state.taken[state.slot] = 1;
+    if (rec.server && state.slot !== null) {
+      if (!state.taken) state.taken = {};
+      state.taken[state.slot] = 1;
+      state.cache[dayKey(state.day)] = state.taken;
+    }
     rec.urls = urls;
     rec.message = buildMessage(rec, d, urls);
     state.busy = false;
