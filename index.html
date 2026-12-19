@@ -9,7 +9,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219065105';
+  var BUILD = '20261219070356';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -50,8 +50,9 @@
 <link rel="icon" href="assets/img/favicon.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
 <style>html,body{margin:0;background:#0a6a66}</style>
-<link rel="stylesheet" href="assets/css/style.css?v=20261219065105">
-<link rel="stylesheet" href="assets/css/booking.css?v=20261219065105">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219070356">
+<link rel="stylesheet" href="assets/css/booking.css?v=20261219070356">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261219070356">
 <script>
 document.documentElement.className += ' js';
 setTimeout(function(){
@@ -102,13 +103,13 @@ setTimeout(function(){
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 
 <div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-logo"><img src="assets/img/logo.png" alt="" width="320" height="308"></div>
+  <div class="intro-logo"><img src="assets/img/logo-160.png" alt="" width="320" height="308"></div>
 </div>
 
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="#top" aria-label="بيت الشفاء">
-      <img class="brand-logo" src="assets/img/logo.png" alt="لوجو بيت الشفاء" width="320" height="308">
+      <img class="brand-logo" src="assets/img/logo-160.png" alt="لوجو بيت الشفاء" width="320" height="308">
       <span class="brand-text">
         <strong>بيت الشفاء</strong>
         <span class="latin">Bayt Al-Shifa</span>
@@ -116,7 +117,7 @@ setTimeout(function(){
     </a>
     <a class="topbar-call" href="tel:01099639498">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l1.9-1.9c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1-8.3 0-15-6.7-15-15 0-.6.4-1 1-1h3.1c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2 1.9z"/></svg>
-      <span>01099639498</span>
+      <span>اتصل الآن</span>
     </a>
   </div>
 </header>
@@ -145,7 +146,7 @@ setTimeout(function(){
         <div class="cta">
           <a class="btn btn-call" href="tel:01099639498">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l1.9-1.9c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1-8.3 0-15-6.7-15-15 0-.6.4-1 1-1h3.1c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2 1.9z"/></svg>
-            اتصال
+            اتصل الآن
           </a>
           <a class="btn btn-wa" href="https://wa.me/201099639498" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 3.9c-.2 0-.5 0-.7.4-.3.4-.9 1-.9 2s.7 2 .8 2.1c.1.2 1.4 2.4 3.5 3.3 1.7.7 2.1.6 2.5.6.5 0 1.5-.5 1.7-1.1.2-.6.2-1 .2-1.1-.1-.1-.2-.2-.5-.3l-1.6-.8c-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7 7 0 0 1-1.3-1.7c-.1-.2 0-.3.1-.4l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.2-.4-.3-.4-.5-.4h-.2z"/></svg>
@@ -160,7 +161,7 @@ setTimeout(function(){
 
       <div class="hero-photo hero-anim">
         <picture>
-          <source srcset="assets/img/doctor.webp" type="image/webp">
+          <source srcset="assets/img/doctor-520.webp 520w, assets/img/doctor.webp 702w" sizes="(max-width:520px) 92vw, 340px" type="image/webp">
           <img src="assets/img/doctor.png" alt="د. هشام أحمد عبدالنعيم" width="702" height="877">
         </picture>
       </div>
@@ -261,6 +262,7 @@ setTimeout(function(){
             <span>فحص شامل وتقييم صحي</span>
           </li>
         </ul>
+        <p class="more-link"><a href="services.html">تفاصيل كل خدمة &larr;</a></p>
       </div>
 
       <div class="block" data-rv>
@@ -275,12 +277,16 @@ setTimeout(function(){
 
       <div class="block" data-rv>
         <h2 class="h2"><span class="tick"></span> العنوان</h2>
-        <div class="addr-card" data-rv>
-          <span class="pin">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-          </span>
-          <p>أول شارع العمدة من المحمودية، ثاني عمارة أمام صيدلية د. أحمد صالح، الدور الأول</p>
+        <div class="map-card" data-rv>
+          <div class="addr-card">
+            <span class="pin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            </span>
+            <p>أول شارع العمدة من المحمودية، ثاني عمارة أمام صيدلية د. أحمد صالح، الدور الأول</p>
+          </div>
+          <button class="map-btn" type="button" data-map="أول شارع العمدة من المحمودية أمام صيدلية د. أحمد صالح">شوف الخريطة</button>
         </div>
+        <p class="map-note">الخريطة بتدوّر على العنوان — <a href="https://maps.google.com/?q=%D8%A3%D9%88%D9%84%20%D8%B4%D8%A7%D8%B1%D8%B9%20%D8%A7%D9%84%D8%B9%D9%85%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D8%AD%D9%85%D9%88%D8%AF%D9%8A%D8%A9%20%D8%A3%D9%85%D8%A7%D9%85%20%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9%20%D8%AF.%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B5%D8%A7%D9%84%D8%AD" target="_blank" rel="noopener">افتحها في خرائط جوجل</a></p>
       </div>
 
       <div class="block contact-block" data-rv>
@@ -294,6 +300,7 @@ setTimeout(function(){
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 3.9c-.2 0-.5 0-.7.4-.3.4-.9 1-.9 2s.7 2 .8 2.1c.1.2 1.4 2.4 3.5 3.3 1.7.7 2.1.6 2.5.6.5 0 1.5-.5 1.7-1.1.2-.6.2-1 .2-1.1-.1-.1-.2-.2-.5-.3l-1.6-.8c-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7 7 0 0 1-1.3-1.7c-.1-.2 0-.3.1-.4l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.2-.4-.3-.4-.5-.4h-.2z"/></svg>
             واتساب
           </a>
+          <a class="btn btn-share" href="#" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9V5l7 7-7 7v-4.1c-4.2 0-7.2 1.2-9.4 4.1.7-4.6 3.4-9 9.4-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> شارك</a>
         </div>
       </div>
 
@@ -304,11 +311,25 @@ setTimeout(function(){
 
 <footer class="foot">
   <div class="wrap" data-rv>
-    <img class="foot-logo" src="assets/img/logo.png" alt="لوجو بيت الشفاء" width="320" height="308">
+    <img class="foot-logo" src="assets/img/logo-160.png" alt="لوجو بيت الشفاء" width="320" height="308">
     <p class="foot-name">بيت الشفاء</p>
     <p class="latin">Bayt Al-Shifa</p>
     <p class="foot-doc">د. هشام أحمد عبدالنعيم — أخصائي أمراض الباطنة</p>
+    <p class="foot-hours"><span class="open-badge" data-open aria-live="polite">يوميًا من ٥ لـ ١١ مساءً</span></p>
     <p class="foot-phone"><a href="tel:01099639498" dir="ltr">01099639498</a></p>
+    <div class="foot-share">
+      <a class="foot-share-btn" href="#" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9V5l7 7-7 7v-4.1c-4.2 0-7.2 1.2-9.4 4.1.7-4.6 3.4-9 9.4-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> شارك على واتساب</a>
+    </div>
+    <nav class="navrow" aria-label="روابط الموقع">
+      <a href="services.html">الخدمات</a>
+      <a href="faq.html">أسئلة شائعة</a>
+      <a href="with-you.html">هات معاك إيه</a>
+      <a href="home-visits.html">زيارات منزلية</a>
+      <a href="booking.html">احجز دورك</a>
+      <a href="cancel.html">تعديل أو إلغاء حجز</a>
+      <a href="ask.html">اسأل قبل ما تيجي</a>
+      <a href="en.html" class="nav-en">English</a>
+    </nav>
   </div>
 </footer>
 
@@ -323,8 +344,9 @@ setTimeout(function(){
   </a>
 </div>
 
-<script src="assets/js/intro.js?v=20261219065105" defer></script>
-<script src="assets/js/motion.js?v=20261219065105" defer></script>
+<script src="assets/js/intro.js?v=20261219070356" defer></script>
+<script src="assets/js/motion.js?v=20261219070356" defer></script>
+<script src="assets/js/site.js?v=20261219070356" defer></script>
 
 </body>
 </html>

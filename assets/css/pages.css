@@ -1,0 +1,110 @@
+/* بيت الشفاء — صفحات الموقع الداخلية */
+
+.page-body .page-head{text-align:center;padding:6px 0 18px}
+.page-body .ph-logo{width:64px;height:auto;margin:0 auto 6px;filter:drop-shadow(0 8px 18px rgba(5,60,58,.18))}
+.page-body .ph-title{margin:0;font-size:clamp(1.7rem,7.4vw,2.3rem);line-height:1.3;font-weight:900;color:var(--teal-800)}
+.page-body .ph-sub{margin:6px 0 0;font-weight:700;color:#4a7d79;font-size:1rem;line-height:1.7}
+
+/* كروت المحتوى */
+.pcards{display:grid;gap:14px;margin-bottom:28px}
+.pcard{background:var(--white);border:1px solid #dcefeb;border-radius:var(--radius);padding:18px 20px;box-shadow:0 10px 24px rgba(9,80,76,.07)}
+.pcard-t{margin:0 0 8px;font-size:1.08rem;font-weight:900;color:var(--teal-800)}
+.pcard-p{margin:0;font-weight:600;font-size:.98rem;line-height:1.95;color:#255b58}
+.pcard-p strong{color:var(--teal-800)}
+.pcard-p a{color:var(--teal-700);font-weight:900}
+.pcard-n{margin:12px 0 0;font-size:.82rem;font-weight:700;color:#7d9c99}
+.steps{margin:10px 0 0;padding-inline-start:20px;font-weight:600;line-height:2;color:#255b58}
+.steps a{color:var(--teal-700);font-weight:900}
+
+/* الأسئلة الشائعة */
+.faq-list{display:grid;gap:10px;margin-bottom:24px}
+.faq{background:var(--white);border:1px solid #dcefeb;border-radius:16px;padding:2px 16px;box-shadow:0 8px 20px rgba(9,80,76,.06)}
+.faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:900;color:var(--teal-800);font-size:1rem;display:flex;gap:10px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';margin-inline-start:auto;font-size:1.35rem;color:var(--teal-500);font-weight:900;line-height:1}
+.faq[open] summary::after{content:'–'}
+.faq-a{padding:0 0 14px;border-top:1px solid #eef7f5}
+.faq-a p{margin:12px 0 0;font-weight:600;line-height:1.95;color:#255b58}
+.faq-a a{color:var(--teal-700);font-weight:900}
+.faq-more{text-align:center;font-weight:700;color:#4a7d79;margin:0 0 4px}
+.faq-more a{color:var(--teal-700);font-weight:900}
+
+/* عن الدكتور */
+.about-wrap{display:grid;gap:18px;margin-bottom:26px}
+.about-photo{background:linear-gradient(160deg,#0e8f85,#054a48);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.about-photo img{display:block;width:100%;height:auto}
+.facts{margin:0;display:grid;gap:10px}
+.fact{background:var(--white);border:1px solid #dcefeb;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fact dt{font-weight:900;color:var(--teal-800);font-size:.92rem;min-width:92px}
+.fact dd{margin:0;font-weight:700;color:#255b58;font-size:.96rem}
+.fact dd a{color:var(--teal-700)}
+.about-note{margin:14px 0 0;font-size:.82rem;font-weight:600;color:#7d9c99;line-height:1.75}
+
+/* النقطة اللي مستنية معلومة */
+.ph-dot{color:var(--yellow-deep);font-size:.85em;vertical-align:middle;letter-spacing:.12em;cursor:help}
+
+.bring-note{background:#fff9e6;border:1px solid #f0e0ae;border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.bring-note p{margin:0;font-weight:700;color:#8a6a2a;font-size:.95rem}
+
+/* الفوتر */
+.foot-hours{margin:10px 0 0}
+.open-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.82rem;color:#dff2ef}
+.open-badge::before{content:'';width:8px;height:8px;border-radius:50%;background:#9fd8cf;flex:0 0 8px}
+.open-badge.is-open{background:rgba(37,211,102,.16);border-color:rgba(37,211,102,.42);color:#bdf5d2}
+.open-badge.is-open::before{background:#25d366;box-shadow:0 0 0 3px rgba(37,211,102,.22)}
+.foot-share{margin:14px 0 0}
+.foot-share-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#dff2ef;text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:800;font-size:.85rem}
+.foot-share-btn svg{width:16px;height:16px;stroke:currentColor}
+.foot-share-btn:active{background:rgba(255,255,255,.18)}
+.navrow{display:flex;flex-wrap:wrap;gap:9px 14px;justify-content:center;margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.12)}
+.navrow a{color:#c7e7e2;text-decoration:none;font-weight:700;font-size:.85rem}
+.navrow a:active{color:var(--yellow)}
+.nav-en{color:var(--yellow)!important}
+
+/* الخريطة */
+.map-card{background:var(--white);border:1px solid #dcefeb;border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 24px rgba(9,80,76,.07)}
+.map-card .addr-card{border:0;box-shadow:none;border-radius:0;background:transparent}
+.map-btn{display:block;width:100%;border:0;background:linear-gradient(150deg,#0e8f85,#075f5b);color:#fff;font-family:inherit;font-weight:900;font-size:.95rem;padding:13px;cursor:pointer;text-align:center}
+.map-frame{position:relative;width:100%;height:0;padding-bottom:62%}
+.map-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-note{margin:10px 0 0;font-size:.8rem;font-weight:700;color:#7d9c99;text-align:center}
+.map-note a{color:var(--teal-700)}
+
+/* أقرب المواعيد في صفحة الحجز */
+.quick{margin:0 0 18px;background:linear-gradient(150deg,#0e8f85,#075f5b);border-radius:var(--radius);padding:16px 18px;color:#fff;box-shadow:var(--shadow)}
+.quick-t{margin:0 0 10px;font-weight:900;font-size:1rem;display:flex;align-items:center;gap:8px}
+.quick-t svg{width:20px;height:20px;fill:var(--yellow)}
+.quick-chips{display:flex;gap:10px;flex-wrap:wrap}
+.quick-chip{flex:1;min-width:88px;border:0;font-family:inherit;font-weight:900;font-size:1rem;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.25)}
+.quick-chip:active{transform:scale(.97)}
+.quick-chip.is-on{background:var(--yellow);color:#3a2f00;border-color:var(--yellow)}
+.quick-n{margin:10px 0 0;font-size:.78rem;font-weight:700;color:#cdeee8;line-height:1.6}
+.quick-none{margin:0;font-size:.9rem;font-weight:800;color:#ffe9a3}
+
+/* فورم الإلغاء والسؤال */
+select{width:100%;font-family:inherit;font-weight:700;font-size:1rem;color:var(--ink);background:#fff;border:1.5px solid #cfe8e3;border-radius:14px;padding:12px 14px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%230d7a74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;background-size:20px}
+.form-note{margin:14px 0;font-size:.85rem;font-weight:700;color:#6d908d;line-height:1.7}
+.form-warn{background:#fff9e6;border:1px solid #f0e0ae;border-radius:12px;padding:10px 12px;color:#8a6a2a}
+.en-back{margin:16px 0 0;text-align:center;font-weight:700}
+.en-back a{color:var(--teal-700);font-weight:900}
+
+@media (min-width:760px){
+  .pcards{grid-template-columns:1fr 1fr}
+  .about-wrap{grid-template-columns:300px 1fr;align-items:start}
+  .quick-chips{flex-wrap:nowrap}
+}
+
+/* لينكات وأزرار إضافية */
+.more-link{text-align:center;margin:12px 0 0}
+.more-link a{color:var(--teal-700);font-weight:900;text-decoration:none;font-size:.92rem}
+.btn-share{background:var(--teal-800);color:#fff}
+.book-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 0}
+.book-link{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #dcefeb;color:var(--teal-800);text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:800;font-size:.86rem;box-shadow:0 8px 18px rgba(9,80,76,.06)}
+.book-link:active{transform:scale(.98)}
+
+/* محاذاة النص في الكروت تبدأ من اليمين */
+.pcard,.pcard-t,.pcard-p,.pcard-n,.steps,.facts,.fact,.about-note,
+.faq,.faq-a p,.bring-note p,.form-note,.pcard-p strong{text-align:start}
+
+/* زرار الحجز لونه أصفر بنص غامق زي الرئيسية */
+.btn-book{background:var(--yellow);color:#3a2f00}
