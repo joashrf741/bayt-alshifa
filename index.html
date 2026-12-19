@@ -9,7 +9,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219074658';
+  var BUILD = '20261219074940';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -51,10 +51,16 @@
 <link rel="icon" href="assets/img/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="assets/img/favicon.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
-<style>html,body{margin:0;background:#0a6a66}</style>
-<link rel="stylesheet" href="assets/css/style.css?v=20261219074658">
-<link rel="stylesheet" href="assets/css/booking.css?v=20261219074658">
-<link rel="stylesheet" href="assets/css/pages.css?v=20261219074658">
+<style>
+html,body{margin:0;background:#0a6a66}
+#intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 90% at 85% 0%,#16b3a3 0%,rgba(22,179,163,0) 55%),linear-gradient(160deg,#0e8f85 0%,#0a6a66 45%,#054a48 100%)}
+#intro .intro-logo{width:clamp(118px,32vw,168px);opacity:1}
+#intro svg{width:100%;height:auto;display:block}
+.js .eyebrow,.js h1,.js .hero-photo,.js .hero-side{opacity:1!important;transform:none!important}
+</style>
+<link rel="stylesheet" href="assets/css/style.css?v=20261219074940" media="print" onload="this.media='all';window.__css=1"><noscript><link rel="stylesheet" href="assets/css/style.css?v=20261219074940"></noscript>
+<link rel="stylesheet" href="assets/css/booking.css?v=20261219074940" media="print" onload="this.media='all';window.__css=1"><noscript><link rel="stylesheet" href="assets/css/booking.css?v=20261219074940"></noscript>
+<link rel="stylesheet" href="assets/css/pages.css?v=20261219074940" media="print" onload="this.media='all';window.__css=1"><noscript><link rel="stylesheet" href="assets/css/pages.css?v=20261219074940"></noscript>
 <script>
 document.documentElement.className += ' js';
 /* أول فريم حقيقي — بنقيس منه مش من تحميل السكربت */
@@ -371,10 +377,10 @@ setTimeout(function(){
   </a>
 </div>
 
-<script src="assets/js/intro.js?v=20261219074658" defer></script>
-<script src="assets/js/motion.js?v=20261219074658" defer></script>
-<script src="assets/js/api-config.js?v=20261219074658" defer></script>
-<script src="assets/js/site.js?v=20261219074658" defer></script>
+<script src="assets/js/intro.js?v=20261219074940" defer></script>
+<script src="assets/js/motion.js?v=20261219074940" defer></script>
+<script src="assets/js/api-config.js?v=20261219074940" defer></script>
+<script src="assets/js/site.js?v=20261219074940" defer></script>
 
 </body>
 </html>

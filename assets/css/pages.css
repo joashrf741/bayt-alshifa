@@ -278,7 +278,7 @@ html.band h1{animation:heroNudge .5s cubic-bezier(.22,.75,.2,1) both}
 .js .intro .intro-logo,html.intro-running .intro-logo{opacity:1!important}
 
 /* الستارة تشيل بعد ٢.٣ ثانية من أول رسمة — حتى لو السكربت لسه ما وصلش */
-.js .intro{animation:introLift .32s ease 1.2s forwards}
+html.css-ready .js .intro{animation:introLift .32s ease 1.2s forwards}
 /* لو السكربت وصل في وقته، الحركة الكاملة بتشتغل والاحتياطي بيتلغي */
 html.intro-live .intro{animation:none}
 @keyframes introLift{to{opacity:0}}

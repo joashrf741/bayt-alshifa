@@ -55,6 +55,16 @@
 
   function start() {
     if (started || finished) return;
+    /* لو الستايلات لسه ما وصلتش، منبدأش الحركة — الهيرو هيكون مش مظبوط تحتها */
+    if (!window.__css) {
+      var tries = 0;
+      (function waitCss() {
+        if (window.__css || tries++ > 40) { start(); return; }
+        window.setTimeout(waitCss, 50);
+      })();
+      started = false;
+      return;
+    }
     /* السكربت وصل متأخر عن أول رسمة؟ نتخطى المقدمة كلها ونوري الموقع فورًا */
     try {
       if (window.__fp && (performance.now() - window.__fp) > 600) { finish(); return; }
