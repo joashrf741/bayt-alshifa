@@ -51,10 +51,20 @@
 
   /* شبكة أمان: مهما حصل، الستارة مش هتفضل على الشاشة.
      (متصفح بطيء، حركة موقوفة، أو onfinish ما اتنفذش) */
-  window.setTimeout(finish, T + 1400);
+  window.setTimeout(finish, T + 700);
 
   function start() {
     if (started || finished) return;
+    /* السكربت وصل متأخر عن أول رسمة؟ نتخطى المقدمة كلها ونوري الموقع فورًا */
+    try {
+      if (window.__fp && (performance.now() - window.__fp) > 600) { finish(); return; }
+    } catch (e) {}
+    /* لو الستارة اتشالت بالـ CSS (نت بطيء والسكربت وصل متأخر) نخلص على طول */
+    try {
+      if (parseFloat(window.getComputedStyle(intro).opacity) < 0.85) { finish(); return; }
+    } catch (e) {}
+    /* السكربت وصل في وقته: نلغي مؤقت الاحتياطي ونلعب الحركة كاملة */
+    if (root.classList) root.classList.add('intro-live');
     started = true;
 
     var box = wrap.getBoundingClientRect();
@@ -66,7 +76,7 @@
     var scale = target.width / box.width;
 
     var anim = wrap.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(.82)', opacity: 0, offset: 0, easing: 'cubic-bezier(.22,.9,.3,1.2)' },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0, easing: 'cubic-bezier(.22,.9,.3,1.2)' },
       { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.169, easing: 'linear' },
       { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.228, easing: 'linear' },
       { transform: 'translate(0px, 0px) rotate(360deg) scale(1)', opacity: 1, offset: 0.640, easing: 'linear' },
@@ -89,9 +99,8 @@
         window.requestAnimationFrame(function () {
           if (intro) intro.classList.add('done');
           document.body.style.overflow = '';
-          /* الشريط الأخضر الغامق يعبر، وبعده الكلام يظهر */
+          /* الخط الأخضر الغامق يعدي كلمسة فوق الهيرو (مش بيغطي الكلام) */
           root.classList.add('band');
-          window.setTimeout(function () { root.classList.add('hero-in'); }, 240);
           /* التنضيف بعد ما الصفحة تهدى — مفيش شغل على الـ main thread وسط الحركة */
           window.setTimeout(function () {
             if (window.requestIdleCallback) window.requestIdleCallback(cleanup); else cleanup();

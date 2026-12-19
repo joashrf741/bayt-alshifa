@@ -9,7 +9,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219072502';
+  var BUILD = '20261219074658';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -52,19 +52,22 @@
 <link rel="icon" href="assets/img/favicon.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
 <style>html,body{margin:0;background:#0a6a66}</style>
-<link rel="stylesheet" href="assets/css/style.css?v=20261219072502">
-<link rel="stylesheet" href="assets/css/booking.css?v=20261219072502">
-<link rel="stylesheet" href="assets/css/pages.css?v=20261219072502">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219074658">
+<link rel="stylesheet" href="assets/css/booking.css?v=20261219074658">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261219074658">
 <script>
 document.documentElement.className += ' js';
+/* أول فريم حقيقي — بنقيس منه مش من تحميل السكربت */
+window.__fp = 0;
+(function(){var r=window.requestAnimationFrame||function(f){return setTimeout(f,16)};r(function(){window.__fp=performance.now();});})();
 setTimeout(function(){
   var i = document.getElementById('intro');
   if (i && !i.classList.contains('done')) {
-    if (i.parentNode) i.parentNode.removeChild(i);
+    i.classList.add('done');
     document.documentElement.classList.remove('intro-running');
     document.documentElement.classList.add('revealed');
-    document.documentElement.classList.add('hero-in');
     document.body.style.overflow = '';
+    setTimeout(function(){ if (i.parentNode) i.parentNode.removeChild(i); }, 420);
   }
 }, 3200);
 </script>
@@ -368,10 +371,10 @@ setTimeout(function(){
   </a>
 </div>
 
-<script src="assets/js/intro.js?v=20261219072502" defer></script>
-<script src="assets/js/motion.js?v=20261219072502" defer></script>
-<script src="assets/js/api-config.js?v=20261219072502" defer></script>
-<script src="assets/js/site.js?v=20261219072502" defer></script>
+<script src="assets/js/intro.js?v=20261219074658" defer></script>
+<script src="assets/js/motion.js?v=20261219074658" defer></script>
+<script src="assets/js/api-config.js?v=20261219074658" defer></script>
+<script src="assets/js/site.js?v=20261219074658" defer></script>
 
 </body>
 </html>
