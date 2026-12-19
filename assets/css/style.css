@@ -66,11 +66,10 @@ img{max-width:100%;height:auto;display:block}
   opacity:0;
   transform:scale(.82);
   transition:opacity .32s ease, transform .42s cubic-bezier(.22,.9,.3,1.2);
-  will-change:transform,opacity;
 }
 .intro-logo.in{opacity:1;transform:scale(1)}
-.intro-logo img{width:100%;height:auto;display:block;will-change:transform}
-.intro-logo.spin img{animation:introSpin .78s cubic-bezier(.5,.05,.35,1) forwards}
+.intro-logo img{width:100%;height:auto;display:block}
+.intro-logo.spin img{animation:introSpin .55s cubic-bezier(.5,.05,.35,1) forwards}
 @keyframes introSpin{
   from{transform:rotate(0deg) scale(1)}
   60%{transform:rotate(300deg) scale(1.06)}
@@ -84,8 +83,7 @@ html.intro-running .brand-logo{opacity:0}
 /* ---------- top bar ---------- */
 .topbar{
   position:sticky;top:0;z-index:40;
-  background:rgba(5,74,72,.92);
-  backdrop-filter:blur(10px);
+  background:rgba(5,74,72,.97);
   border-bottom:1px solid rgba(255,255,255,.10);
 }
 .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:9px}
@@ -93,7 +91,6 @@ html.intro-running .brand-logo{opacity:0}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--white)}
 .brand-logo{
   width:46px;height:auto;flex:0 0 46px;
-  filter:drop-shadow(0 4px 10px rgba(0,0,0,.28));
 }
 .brand-text{display:flex;flex-direction:column;line-height:1.25}
 .brand-text strong{font-size:1.15rem;font-weight:900;letter-spacing:0}
@@ -209,20 +206,19 @@ h1{
 }
 .hero-photo img{
   width:min(92vw,430px);height:auto;
-  filter:drop-shadow(0 22px 34px rgba(0,0,0,.30));
 }
 
 /* ---------- hero entrance ---------- */
-.js .hero-anim{transition:opacity .55s ease, transform .8s cubic-bezier(.22,.75,.2,1)}
+.js .hero-anim{transition:opacity .3s ease, transform .45s cubic-bezier(.22,.75,.2,1)}
 .js .eyebrow{opacity:0;transform:translateY(-16px)}
 .js h1{opacity:0;transform:translateY(-34px)}
 .js .hero-photo{opacity:0;transform:translateY(28px) scale(.94)}
 .js .hero-side{opacity:0;transform:translateY(18px)}
 
-html.revealed .eyebrow{opacity:1;transform:none;transition-delay:.04s}
-html.revealed h1{opacity:1;transform:none;transition-delay:.13s}
-html.revealed .hero-photo{opacity:1;transform:none;transition-delay:.56s}
-html.revealed .hero-side{opacity:1;transform:none;transition-delay:1.02s}
+html.revealed .eyebrow{opacity:1;transform:none;transition-delay:.02s}
+html.revealed h1{opacity:1;transform:none;transition-delay:.06s}
+html.revealed .hero-photo{opacity:1;transform:none;transition-delay:.18s}
+html.revealed .hero-side{opacity:1;transform:none;transition-delay:.28s}
 
 /* ---------- content panel ---------- */
 .panel{padding:34px 0 40px}
@@ -428,17 +424,17 @@ html.revealed .hero-side{opacity:1;transform:none;transition-delay:1.02s}
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bgfx i{position:absolute;display:block;border-radius:50%;backface-visibility:hidden}
 .bgfx .b1{
-  width:54vmax;height:54vmax;top:-18vmax;inset-inline-end:-20vmax;
+  width:34vmax;height:34vmax;top:-12vmax;inset-inline-end:-12vmax;
   background:radial-gradient(circle,rgba(18,160,148,.17),rgba(18,160,148,0) 66%);
   animation:blobA 30s ease-in-out infinite alternate;
 }
 .bgfx .b2{
-  width:46vmax;height:46vmax;bottom:-16vmax;inset-inline-start:-18vmax;
+  width:28vmax;height:28vmax;bottom:-10vmax;inset-inline-start:-12vmax;
   background:radial-gradient(circle,rgba(255,210,0,.14),rgba(255,210,0,0) 66%);
   animation:blobB 36s ease-in-out infinite alternate;
 }
 .bgfx .b3{
-  width:32vmax;height:32vmax;top:42%;inset-inline-start:46%;
+  width:18vmax;height:18vmax;top:42%;inset-inline-start:46%;
   background:radial-gradient(circle,rgba(13,122,116,.13),rgba(13,122,116,0) 66%);
   animation:blobC 26s ease-in-out infinite alternate;
 }
@@ -454,9 +450,8 @@ main{position:relative;z-index:1}
 .foot{position:relative;z-index:1}
 
 /* ---------- hero: living shapes + floating photo ---------- */
-.hero-shapes{will-change:transform}
-.sq1{animation:drift1 22s ease-in-out infinite alternate}
-.sq2{animation:drift2 27s ease-in-out infinite alternate}
+.sq1{animation:drift1 34s ease-in-out infinite alternate}
+.sq2{animation:drift2 40s ease-in-out infinite alternate}
 .sq3{animation:drift3 19s ease-in-out infinite alternate}
 .glow{animation:drift4 24s ease-in-out infinite alternate}
 @keyframes drift1{from{transform:rotate(28deg) translate3d(0,0,0)}to{transform:rotate(37deg) translate3d(-12px,16px,0)}}
@@ -467,14 +462,13 @@ main{position:relative;z-index:1}
 /* ---------- scroll reveal ---------- */
 .js [data-rv]{
   opacity:0;
-  transform:translate3d(0,var(--rv-y,26px),0) rotate(var(--rot,0deg)) scale(var(--sc,1));
-  transition:opacity .5s ease, transform .72s cubic-bezier(.22,.8,.25,1), box-shadow .3s ease;
+  transform:translate3d(0,var(--rv-y,12px),0) rotate(var(--rot,0deg)) scale(var(--sc,1));
+  transition:opacity .28s ease, transform .42s cubic-bezier(.22,.8,.25,1), box-shadow .3s ease;
   transition-delay:var(--d,0ms);
-  will-change:opacity,transform;
 }
 .js [data-rv].rv-in{--rv-y:0px;--sc:1;opacity:1}
 .js [data-rv].rv-done{transition-delay:0ms;will-change:auto}
-.js [data-rv="big"]{--rv-y:46px;--sc:.94}
+.js [data-rv="big"]{--rv-y:22px;--sc:.97}
 
 /* small details that ride along with the reveal */
 .js [data-rv] .tick{transform:scaleX(.25);opacity:.35;transition:transform .65s .18s cubic-bezier(.22,.8,.25,1),opacity .5s .18s ease}
@@ -572,8 +566,9 @@ main{position:relative;z-index:1}
 /* ---------- phone (small screens): trim ambient cost ---------- */
 @media (max-width:600px){
   .bgfx .b3{display:none}
-  .bgfx .b1{width:64vmax;height:64vmax}
-  .bgfx .b2{width:56vmax;height:56vmax}
+  .bgfx .b1{width:26vmax;height:26vmax}
+  .bgfx .b2{width:22vmax;height:22vmax}
+  .sq3,.glow{animation:none}
 }
 
 /* ---------- motion off ---------- */
@@ -584,3 +579,13 @@ main{position:relative;z-index:1}
   .bgfx{display:none}
   .block-urgent::before{display:none}
 }
+
+
+/* ---------- ظل خفيف تحت صورة الدكتور بدل الفلتر ---------- */
+.hero-photo{position:relative}
+.hero-photo::before{
+  content:"";position:absolute;inset-inline:8%;bottom:1%;height:20%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.20),rgba(0,0,0,0) 70%);
+  pointer-events:none;
+}
+.hero-photo img{position:relative;z-index:1}

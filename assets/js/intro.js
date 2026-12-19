@@ -34,10 +34,10 @@
   });
 
   // 1. logo fades in
-  window.setTimeout(function () { wrap.classList.add('in'); }, 60);
+  window.setTimeout(function () { wrap.classList.add('in'); }, 40);
 
   // 2. logo does one full turn
-  window.setTimeout(function () { wrap.classList.add('spin'); }, 430);
+  window.setTimeout(function () { wrap.classList.add('spin'); }, 240);
 
   // 3. logo flies up into the header, then the hero builds itself
   window.setTimeout(function () {
@@ -58,11 +58,11 @@
         { transform: 'translate(0px, 0px) scale(1)' },
         { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')' }
       ],
-      { duration: 620, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }
+      { duration: 460, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }
     );
 
     // start revealing the hero while the overlay is still fading out
-    window.setTimeout(reveal, 400);
+    window.setTimeout(reveal, 240);
 
     anim.onfinish = function () {
       if (hlogo) hlogo.style.opacity = '1';
@@ -74,5 +74,5 @@
         if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
       }, 480);
     };
-  }, 1270);
+  }, 820);
 })();

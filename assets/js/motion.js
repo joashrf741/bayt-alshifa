@@ -1,6 +1,6 @@
 /* بيت الشفاء — motion layer
-   scroll reveal · counters · hero parallax · tab-visibility pause
-   Everything is transform/opacity. prefers-reduced-motion = static. */
+   سكرول ريفيل خفيف · عدّادات · إيقاف الحركة في الخلفية
+   transform/opacity بس، وشبكة أمان بتكشف أي عنصر متأخر. */
 (function () {
   'use strict';
 
@@ -20,7 +20,7 @@
     var target = parseInt(el.getAttribute('data-count'), 10);
     if (isNaN(target)) return;
     if (reduce) { el.textContent = arabic(target); return; }
-    var start = 0, dur = 950;
+    var start = 0, dur = 700;
     function step(ts) {
       if (!start) start = ts;
       var p = Math.min(1, (ts - start) / dur);
@@ -33,50 +33,46 @@
   }
 
   function show(el) {
+    if (!el || el.__shown) return;
+    el.__shown = true;
     el.classList.add('rv-in');
     var nums = el.querySelectorAll('[data-count]');
     for (var i = 0; i < nums.length; i++) countUp(nums[i]);
-    window.setTimeout(function () { el.classList.add('rv-done'); }, 1200);
+    window.setTimeout(function () { el.classList.add('rv-done'); }, 700);
   }
 
   var items = [].slice.call(document.querySelectorAll('[data-rv]'));
+  var pending = items.slice();
+
+  function revealAll() {
+    for (var i = 0; i < pending.length; i++) show(pending[i]);
+    pending = [];
+  }
 
   if (items.length) {
     if (reduce || !('IntersectionObserver' in window)) {
-      for (var k = 0; k < items.length; k++) show(items[k]);
+      revealAll();
     } else {
       var io = new IntersectionObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
-          if (entries[i].isIntersecting) {
-            io.unobserve(entries[i].target);
-            show(entries[i].target);
-          }
+          if (!entries[i].isIntersecting) continue;
+          var t = entries[i].target;
+          io.unobserve(t);
+          show(t);
+          var at = pending.indexOf(t);
+          if (at > -1) pending.splice(at, 1);
         }
-      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
+      }, { rootMargin: '0px 0px 12% 0px', threshold: 0 });
       for (var j = 0; j < items.length; j++) io.observe(items[j]);
+
+      /* شبكة أمان: مفيش عنصر يفضل مخفي أكتر من ١.٢ ثانية */
+      window.setTimeout(revealAll, 1200);
+      /* وكمان أول ما الصفحة تتخفي أو يحصل أي مشكلة في الرسم */
+      window.addEventListener('load', function () { window.setTimeout(revealAll, 600); });
     }
   }
 
-  /* hero shapes drift a little with the scroll */
-  var shapes = document.querySelector('.hero-shapes');
-  var hero = document.querySelector('.hero');
-  if (shapes && hero && !reduce) {
-    var ticking = false, lastY = -1;
-    var onScroll = function () {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(function () {
-        ticking = false;
-        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-        if (y > 900 || Math.abs(y - lastY) < 3) return;
-        lastY = y;
-        shapes.style.transform = 'translate3d(0,' + (y * 0.14).toFixed(1) + 'px,0)';
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-  }
-
-  /* stop ambient animation while the tab is in the background */
+  /* إيقاف الحركة في الخلفية لما التاب مش ظاهر */
   var hidden = false;
   document.addEventListener('visibilitychange', function () {
     var h = !!document.hidden;
@@ -84,7 +80,4 @@
     hidden = h;
     root.classList.toggle('fx-paused', h);
   });
-
-  /* lets :active feedback work on iOS */
-  document.addEventListener('touchstart', function () {}, { passive: true });
 })();
