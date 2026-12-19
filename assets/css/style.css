@@ -565,8 +565,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 
 /* ---------- إنترو أول ما الموقع يفتح (مرة واحدة في الجلسة) ---------- */
 html.bs-intro-on body{visibility:hidden}
-.bs-intro{position:fixed;inset:0;z-index:9999;background:#072c27;overflow:hidden;visibility:visible}
-.bs-intro video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#072c27}
-@media (max-width:700px){.bs-intro video{object-position:69% 50%}}
+.bs-intro{position:fixed;inset:0;z-index:9999;background:#084039;overflow:hidden;visibility:visible}
+.bs-intro video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#084039}
+@media (max-width:700px){.bs-intro video{object-position:86% 50%}}
 .bs-intro.out{animation:bsIntroOut .42s ease forwards}
 @keyframes bsIntroOut{to{opacity:0}}
