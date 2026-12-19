@@ -71,6 +71,7 @@ img{max-width:100%;height:auto;display:block}
 .brand-logo{
   width:46px;height:auto;flex:0 0 46px;
 }
+.brand-lockup{height:44px;width:auto;display:block;flex:0 0 auto}
 .brand-text{display:flex;flex-direction:column;line-height:1.25}
 .brand-text strong{font-size:1.15rem;font-weight:900;letter-spacing:0}
 .brand-text .latin{font-size:.68rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
@@ -276,6 +277,7 @@ h1{
   width:66px;height:auto;object-fit:contain;margin:0 auto 10px;
   filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));
 }
+.foot-lockup{height:66px;width:auto;display:block;margin:0 auto 12px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
 .foot-name{margin:0;font-weight:900;font-size:1.3rem;color:var(--white)}
 .foot .latin{display:block;font-size:.7rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
 .foot-doc{margin:10px 0 0;font-weight:700;font-size:.95rem;color:#c7e7e2}
@@ -530,6 +532,8 @@ main{position:relative;z-index:1}
 
 /* ---------- phone (small screens): trim ambient cost ---------- */
 @media (max-width:600px){
+  .brand-lockup{height:38px}
+  .foot-lockup{height:56px}
   .bgfx .b3{display:none}
   .bgfx .b1{width:26vmax;height:26vmax}
   .bgfx .b2{width:22vmax;height:22vmax}

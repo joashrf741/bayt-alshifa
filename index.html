@@ -9,7 +9,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219084357';
+  var BUILD = '20261219093207';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -131,6 +131,7 @@ img{max-width:100%;height:auto;display:block}
 .brand-logo{
   width:46px;height:auto;flex:0 0 46px;
 }
+.brand-lockup{height:44px;width:auto;display:block;flex:0 0 auto}
 .brand-text{display:flex;flex-direction:column;line-height:1.25}
 .brand-text strong{font-size:1.15rem;font-weight:900;letter-spacing:0}
 .brand-text .latin{font-size:.68rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
@@ -336,6 +337,7 @@ h1{
   width:66px;height:auto;object-fit:contain;margin:0 auto 10px;
   filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));
 }
+.foot-lockup{height:66px;width:auto;display:block;margin:0 auto 12px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
 .foot-name{margin:0;font-weight:900;font-size:1.3rem;color:var(--white)}
 .foot .latin{display:block;font-size:.7rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
 .foot-doc{margin:10px 0 0;font-weight:700;font-size:.95rem;color:#c7e7e2}
@@ -590,6 +592,8 @@ main{position:relative;z-index:1}
 
 /* ---------- phone (small screens): trim ambient cost ---------- */
 @media (max-width:600px){
+  .brand-lockup{height:38px}
+  .foot-lockup{height:56px}
   .bgfx .b3{display:none}
   .bgfx .b1{width:26vmax;height:26vmax}
   .bgfx .b2{width:22vmax;height:22vmax}
@@ -1231,11 +1235,7 @@ document.documentElement.className += ' js';
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="#top" aria-label="بيت الشفاء">
-      <img class="brand-logo" src="assets/img/logo.svg" alt="لوجو بيت الشفاء" width="320" height="308">
-      <span class="brand-text">
-        <strong>بيت الشفاء</strong>
-        <span class="latin">Bayt Al-Shifa</span>
-      </span>
+      <img class="brand-lockup" src="assets/img/lockup.png" alt="بيت الشفاء — Bayt Al-Shifa" width="600" height="197">
     </a>
     <a class="topbar-call" href="tel:01099639498">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l1.9-1.9c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1-8.3 0-15-6.7-15-15 0-.6.4-1 1-1h3.1c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2 1.9z"/></svg>
@@ -1447,9 +1447,7 @@ document.documentElement.className += ' js';
 
 <footer class="foot">
   <div class="wrap" data-rv>
-    <img class="foot-logo" src="assets/img/logo.svg" alt="لوجو بيت الشفاء" width="320" height="308">
-    <p class="foot-name">بيت الشفاء</p>
-    <p class="latin">Bayt Al-Shifa</p>
+    <img class="foot-lockup" src="assets/img/lockup.png" alt="بيت الشفاء — Bayt Al-Shifa" width="600" height="197">
     <p class="foot-doc">د. هشام أحمد عبدالنعيم — أخصائي أمراض الباطنة</p>
     <p class="foot-hours"><span class="open-badge" data-open aria-live="polite">يوميًا من ٥ لـ ١١ مساءً</span></p>
     <p class="foot-phone"><a href="tel:01099639498" dir="ltr">01099639498</a></p>
@@ -1480,9 +1478,9 @@ document.documentElement.className += ' js';
   </a>
 </div>
 
-<script src="assets/js/motion.js?v=20261219084357" defer></script>
-<script src="assets/js/api-config.js?v=20261219084357" defer></script>
-<script src="assets/js/site.js?v=20261219084357" defer></script>
+<script src="assets/js/motion.js?v=20261219093207" defer></script>
+<script src="assets/js/api-config.js?v=20261219093207" defer></script>
+<script src="assets/js/site.js?v=20261219093207" defer></script>
 
 </body>
 </html>
