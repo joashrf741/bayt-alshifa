@@ -5,6 +5,10 @@
 
 var CONFIG = {
 
+  /* فتح/قفل رفع الصور. مقفول دلوقتي لحد ما الدكتور يوافق على فتحه،
+     والكود كله موجود — يكفي تحوّلها true. */
+  allowUploads: false,
+
   /* رقم واتساب العيادة اللي هيوصل عليه الحجز — صيغة دولية،
      من غير + ومن غير 00. مثال: '201099639498' */
   clinicPhone: '201229912801',
@@ -55,7 +59,7 @@ var CONFIG = {
     allergy: $('fAllergy'), meds: $('fMeds'), chronic: $('fChronic'), labs: $('fLabs')
   };
 
-  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, canUpload: !!(CONFIG.imgbbKey || CONFIG.imgurClientId) };
+  var state = { day: null, slot: null, images: [], busy: false, skipImages: false, canUpload: !!(CONFIG.allowUploads && (CONFIG.imgbbKey || CONFIG.imgurClientId)) };
 
   /* ---------- تواريخ وأوقات ---------- */
 
