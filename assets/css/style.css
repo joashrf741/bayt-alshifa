@@ -53,14 +53,21 @@ img{max-width:100%;height:auto;display:block}
 /* ---------- intro (logo spin + fly to header) ---------- */
 .intro{display:none}
 .js .intro{
-  display:grid;
   position:fixed;inset:0;z-index:200;
-  background:var(--hero-bg);
   display:grid;place-items:center;
+  background:none;
 }
-.intro.done{opacity:0;pointer-events:none}
+/* الستارة طبقة لوحدها عشان تختفي واللوجو الطاير يفضل ظاهر */
+.js .intro::before{
+  content:"";position:absolute;inset:0;
+  background:var(--hero-bg);
+  transition:opacity .24s ease;
+}
+.js .intro.done::before{opacity:0}
+.intro.done{pointer-events:none}
 .js .intro.done{display:grid}
 .intro-logo{
+  position:relative;z-index:1;
   width:clamp(118px,32vw,168px);
   opacity:0;
   transform:scale(.82);
@@ -587,3 +594,8 @@ main{position:relative;z-index:1}
   pointer-events:none;
 }
 .hero-photo img{position:relative;z-index:1}
+
+/* ---------- focus: مفيش إطار أصفر من اللمس، بس للكيبورد ---------- */
+a:focus,button:focus,summary:focus,input:focus,textarea:focus{outline:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+#intro,#intro *{outline:none!important}
