@@ -56,7 +56,8 @@ var CONFIG = {
     done: $('done'), doneNum: $('doneNum'), doneText: $('doneText'), doneSub: $('doneSub'),
     again: $('againBtn'),
     name: $('fName'), age: $('fAge'), addr: $('fAddr'), phone: $('fPhone'),
-    allergy: $('fAllergy'), meds: $('fMeds'), chronic: $('fChronic'), labs: $('fLabs')
+    allergy: $('fAllergy'), meds: $('fMeds'), chronic: $('fChronic'), labs: $('fLabs'),
+    service: $('fService'), sendWa: $('sendWa')
   };
 
   var state = { day: null, slot: null, images: [], busy: false, skipImages: false, canUpload: !!(CONFIG.allowUploads && (CONFIG.imgbbKey || CONFIG.imgurClientId)) };
@@ -308,7 +309,8 @@ var CONFIG = {
       allergy: val(el.allergy),
       meds: val(el.meds),
       chronic: val(el.chronic),
-      labs: val(el.labs)
+      labs: val(el.labs),
+      service: val(el.service)
     };
   }
 
@@ -324,6 +326,7 @@ var CONFIG = {
     if (!age || age < 1 || age > 120) { markBad(el.age, true); return { msg: 'اكتب السن بالأرقام.', focus: el.age }; }
     if (d.address.length < 5) { markBad(el.addr, true); return { msg: 'اكتب العنوان بالتفصيل.', focus: el.addr }; }
     if (!/^01[0125]\d{8}$/.test(d.phoneClean)) { markBad(el.phone, true); return { msg: 'رقم التليفون مش مظبوط — اكتبه ١١ رقم، زي 01012345678.', focus: el.phone }; }
+    if (!d.service) { return { msg: 'اختار الخدمة المطلوبة.', focus: el.service }; }
     if (state.slot === null) { return { msg: 'اختار ميعاد من المواعيد المتاحة.', focus: null }; }
     return null;
   }
@@ -346,10 +349,12 @@ var CONFIG = {
     L.push('حجز جديد — بيت الشفاء');
     L.push('رقم الحجز: ' + rec.num);
     L.push('الميعاد: ' + rec.dayLabel + ' ' + rec.dayShort + ' — ' + rec.timeLabel);
+    L.push('الخدمة: ' + (d.service || 'مش محددة'));
     L.push('الاسم: ' + d.name);
     L.push('السن: ' + d.age);
     L.push('التليفون: ' + d.phoneClean);
     L.push('العنوان: ' + d.address);
+    L.push('عميل أول مرة: ' + (rec.isNew === true ? 'أيوه' : rec.isNew === false ? 'لأ (حجز قبل كده)' : 'مش معروف'));
     if (d.allergy) L.push('حساسية: ' + d.allergy);
     if (d.meds) L.push('أدوية: ' + d.meds);
     if (d.chronic) L.push('أمراض مزمنة: ' + d.chronic);
@@ -469,11 +474,28 @@ var CONFIG = {
         dayShort: dayShort(state.day),
         dateKey: key
       };
+      rec.urls = urls;
       rec.message = buildMessage(rec, d, urls);
       state.busy = false;
       setBusy(false);
       showDone(rec);
       sendWhatsApp(rec.message);
+      if (el.sendWa) {
+        el.sendWa.href = 'https://wa.me/' + CONFIG.clinicPhone + '?text=' + encodeURIComponent(rec.message);
+      }
+      /* عرض أول زيارة: بنسأل التخزين الحقيقي لو متظبط */
+      try {
+        if (window.ClinicOffer) {
+          window.ClinicOffer.check(d.phone, function (isNew) {
+            if (isNew === null) return;
+            rec.isNew = isNew;
+            var msg = buildMessage(rec, d, rec.urls || []);
+            if (el.sendWa) el.sendWa.href = 'https://wa.me/' + CONFIG.clinicPhone + '?text=' + encodeURIComponent(msg);
+            var sub = document.getElementById('doneSub');
+            if (sub && isNew === true) sub.textContent += ' — عميل أول مرة';
+          });
+        }
+      } catch (e) {}
       try { if (window.ClinicStats) window.ClinicStats.bump(); } catch (e) {}
     }, function () {
       state.busy = false;

@@ -180,4 +180,44 @@
     load();
   })();
 
+
+  /* ---------- ١٠) عرض أول زيارة ---------- */
+  (function offer() {
+    var O = window.CLINIC_OFFER || { newCustomerPercent: 10 };
+    var API = window.CLINIC_API || {};
+    function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+    var bar = document.querySelector('.promo');
+    var els = document.querySelectorAll('[data-offer]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = 'خصم ' + ar(O.newCustomerPercent) + '٪ لكل عميل جديد';
+    }
+    /* الشريط بيظهر بس لو العرض متفعّل — مفيش وعد بخصم مش متأكد منه */
+    if (bar && !O.showStrip) bar.hidden = true;
+    /* بيرجّع true لو الرقم أول مرة — من التخزين الحقيقي لو متظبط.
+       لو مفيش تخزين، بيرجّع null (مش بيدّعي إنه عميل جديد). */
+    window.ClinicOffer = {
+      percent: O.newCustomerPercent,
+      check: function (phone, cb) {
+        phone = (phone || '').replace(/[^\d]/g, '');
+        if (!phone) { cb(null); return; }
+        if (API.type === 'gas' && API.url) {
+          fetch(API.url + '?action=seen&phone=' + encodeURIComponent(phone))
+            .then(function (r) { return r.json(); })
+            .then(function (j) { cb(j && j.seen === false ? true : (j && j.seen === true ? false : null)); })
+            .catch(function () { cb(null); });
+          return;
+        }
+        if (API.type === 'firebase' && API.db) {
+          var u = API.db + '/customers/' + phone + '.json';
+          fetch(u).then(function (r) { return r.json(); }).then(function (v) {
+            var isNew = !v;
+            fetch(u, { method: 'PUT', body: JSON.stringify({ first: Date.now() }) }).catch(function () {});
+            cb(isNew);
+          }).catch(function () { cb(null); });
+          return;
+        }
+        cb(null);
+      }
+    };
+  })();
 })();

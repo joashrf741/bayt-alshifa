@@ -253,3 +253,16 @@ html.band .hero::after{animation:bandSweep .58s cubic-bezier(.4,.6,.25,1) forwar
   html.band .hero::after{animation:none;opacity:0}
   .js:not(.hero-in) .hero-anim{opacity:1!important;transform:none!important}
 }
+
+/* شريط العرض فوق الموقع */
+.promo{
+  background:linear-gradient(90deg,#043f3d,#0a5f5c 60%,#043f3d);
+  color:var(--yellow);
+  text-align:center;font-weight:900;font-size:.86rem;
+  padding:7px 12px;letter-spacing:.2px;
+  border-bottom:1px solid rgba(255,210,0,.18);
+}
+.promo span{display:inline-block}
+@media (max-width:560px){
+  .promo{font-size:.8rem;padding:6px 10px}
+}
