@@ -167,7 +167,7 @@ function norm_(b) {
 }
 
 function validate_(d) {
-  if (d.name.length < 3) return 'bad_name';
+  if (String(d.name).split(/\s+/).filter(Boolean).length < 4) return 'bad_name';
   var age = parseInt(d.age, 10);
   if (!age || age < 1 || age > 120) return 'bad_age';
   if (d.address.length < 5) return 'bad_address';

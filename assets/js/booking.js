@@ -346,7 +346,8 @@ var CONFIG = {
 
   function validate(d) {
     markBad(el.name, false); markBad(el.age, false); markBad(el.addr, false); markBad(el.phone, false);
-    if (d.name.length < 3) { markBad(el.name, true); return { msg: 'اكتب اسمك بالكامل.', focus: el.name }; }
+    var words = d.name.split(/\s+/).filter(Boolean).length;
+    if (words < 4) { markBad(el.name, true); return { msg: 'اكتب الاسم رباعي — أربع كلمات على الأقل.', focus: el.name }; }
     var age = parseInt(d.age, 10);
     if (!age || age < 1 || age > 120) { markBad(el.age, true); return { msg: 'اكتب السن بالأرقام.', focus: el.age }; }
     if (d.address.length < 5) { markBad(el.addr, true); return { msg: 'اكتب العنوان بالتفصيل.', focus: el.addr }; }

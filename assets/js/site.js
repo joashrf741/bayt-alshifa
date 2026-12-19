@@ -153,7 +153,7 @@
       var slots = document.querySelectorAll('#slots .slot:not(:disabled)');
       box.innerHTML = '';
       if (!slots.length) {
-        box.innerHTML = '<p class="quick-none">مفيش مواعيد فاضلة النهاردة — اختار يوم تاني من تحت.</p>';
+        box.innerHTML = '<p class="quick-none">مفيش مواعيد فاضلة النهاردة — جرّب بكرة أو اختار يوم تاني من تحت.</p>';
         return;
       }
       for (var i = 0; i < slots.length && i < 3; i++) {
@@ -176,6 +176,13 @@
     fill();
     var dates = $('dates');
     if (dates) dates.addEventListener('click', function () { setTimeout(fill, 60); });
+    /* القايمة بتترسم تاني لما المواعيد المحجوزة توصل من السيرفر — بنحدّث الشرائط معاها
+       عشان المحجوز ميظهرش فوق خالص */
+    var grid = $('slots');
+    if (grid && window.MutationObserver) {
+      var mo = new MutationObserver(function () { fill(); });
+      mo.observe(grid, { childList: true });
+    }
   })();
 
   /* ---------- ٥) فورم تعديل/إلغاء الحجز ---------- */
