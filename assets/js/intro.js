@@ -60,6 +60,9 @@
       { transform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(360deg) scale(' + scale + ')', opacity: 1, offset: 1 }
     ], { duration: T, fill: 'forwards' });
 
+    /* الهيرو يبدأ يدخل قبل ما اللوجو يستقر بـ300ms، عشان مفيش لحظة فاضية بعد كده */
+    window.setTimeout(function () { if (!finished) reveal(); }, Math.max(0, T - 300));
+
     anim.onfinish = function () {
       if (finished) return;
       finished = true;
