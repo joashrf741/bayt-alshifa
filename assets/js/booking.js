@@ -483,19 +483,6 @@ var CONFIG = {
       if (el.sendWa) {
         el.sendWa.href = 'https://wa.me/' + CONFIG.clinicPhone + '?text=' + encodeURIComponent(rec.message);
       }
-      /* عرض أول زيارة: بنسأل التخزين الحقيقي لو متظبط */
-      try {
-        if (window.ClinicOffer) {
-          window.ClinicOffer.check(d.phone, function (isNew) {
-            if (isNew === null) return;
-            rec.isNew = isNew;
-            var msg = buildMessage(rec, d, rec.urls || []);
-            if (el.sendWa) el.sendWa.href = 'https://wa.me/' + CONFIG.clinicPhone + '?text=' + encodeURIComponent(msg);
-            var sub = document.getElementById('doneSub');
-            if (sub && isNew === true) sub.textContent += ' — عميل أول مرة';
-          });
-        }
-      } catch (e) {}
       try { if (window.ClinicStats) window.ClinicStats.bump(); } catch (e) {}
     }, function () {
       state.busy = false;
