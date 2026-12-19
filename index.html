@@ -9,7 +9,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219081326';
+  var BUILD = '20261219084357';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -47,6 +47,7 @@
 <meta name="twitter:image:alt" content="بيت الشفاء — د. هشام أحمد عبدالنعيم، أخصائي أمراض الباطنة">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo-arabic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/ArefRuqaa-Bold.woff2" crossorigin>
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/img/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="assets/img/favicon.png" sizes="64x64" type="image/png">
@@ -74,6 +75,15 @@ html,body{margin:0;background:#0a6a66}
   font-display:swap;
   src:url(assets/fonts/cairo-latin.woff2) format('woff2');
   unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122;
+}
+
+@font-face{
+  font-family:'ArefRuqaa';
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url(assets/fonts/ArefRuqaa-Bold.woff2) format('woff2'),
+      url(assets/fonts/ArefRuqaa-Bold.ttf) format('truetype');
 }
 
 :root{
@@ -176,15 +186,16 @@ img{max-width:100%;height:auto;display:block}
   grid-area:eyebrow;
   margin:0;
   color:var(--yellow);
-  font-weight:900;
-  font-size:1.5rem;
-  line-height:1.2;
+  font-family:'ArefRuqaa','Cairo',serif;
+  font-weight:700;
+  font-size:2.4rem;
+  line-height:1.5;
   position:relative;display:inline-block;
-  padding-bottom:8px;
+  padding-bottom:2px;
 }
 .eyebrow span{position:relative;z-index:2}
 .swoosh{
-  position:absolute;right:-6px;left:-6px;bottom:0;width:calc(100% + 12px);
+  position:absolute;right:0;left:0;bottom:0;width:100%;
   height:16px;color:var(--yellow);opacity:.9;
 }
 
@@ -1469,9 +1480,9 @@ document.documentElement.className += ' js';
   </a>
 </div>
 
-<script src="assets/js/motion.js?v=20261219081326" defer></script>
-<script src="assets/js/api-config.js?v=20261219081326" defer></script>
-<script src="assets/js/site.js?v=20261219081326" defer></script>
+<script src="assets/js/motion.js?v=20261219084357" defer></script>
+<script src="assets/js/api-config.js?v=20261219084357" defer></script>
+<script src="assets/js/site.js?v=20261219084357" defer></script>
 
 </body>
 </html>
