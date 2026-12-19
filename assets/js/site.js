@@ -19,21 +19,7 @@
     v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
 
-    var soundBtn = document.createElement('button');
-    soundBtn.type = 'button';
-    soundBtn.className = 'bs-intro-sound';
-    soundBtn.setAttribute('aria-label', 'تشغيل الصوت');
-    soundBtn.innerHTML = '\uD83D\uDD0A <span>تشغيل الصوت</span>';
-
-    var skipBtn = document.createElement('button');
-    skipBtn.type = 'button';
-    skipBtn.className = 'bs-intro-skip';
-    skipBtn.setAttribute('aria-label', 'تخطي');
-    skipBtn.innerHTML = '\u2715';
-
     wrap.appendChild(v);
-    wrap.appendChild(soundBtn);
-    wrap.appendChild(skipBtn);
     document.body.appendChild(wrap);
 
     var done = false, safety = null;
@@ -60,7 +46,6 @@
     function startMuted() {
       v.muted = true;
       v.setAttribute('muted', '');
-      soundBtn.className = 'bs-intro-sound on';
       var p = v.play();
       if (p && p.catch) p.catch(function () { if (!started) end(); });
     }
@@ -72,16 +57,6 @@
     });
     v.addEventListener('ended', end);
     v.addEventListener('error', end);
-    skipBtn.addEventListener('click', end);
-    soundBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      v.muted = false;
-      v.removeAttribute('muted');
-      v.volume = 1;
-      soundBtn.className = 'bs-intro-sound';
-      var p = v.play();
-      if (p && p.catch) p.catch(function () {});
-    });
 
     /* جرّب الصوت الأول، ولو المتصفح رفض شغّله صامت وكمّل عادي */
     var play = v.play();

@@ -10,7 +10,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219104727';
+  var BUILD = '20261219105118';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1185,13 +1185,9 @@ select{width:100%;font-family:inherit;font-weight:700;font-size:1rem;color:var(-
 
 /* ---------- إنترو أول ما الموقع يفتح (مرة واحدة في الجلسة) ---------- */
 html.bs-intro-on body{visibility:hidden}
-.bs-intro{position:fixed;inset:0;z-index:9999;background:#084039;overflow:hidden;visibility:visible}
-.bs-intro video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#084039}
-@media (max-width:700px){.bs-intro video{object-position:86% 50%}}
+.bs-intro{position:fixed;inset:0;z-index:9999;background:#094139;overflow:hidden;visibility:visible}
+.bs-intro video{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%;background:#094139}
 .bs-intro.out{animation:bsIntroOut .42s ease forwards}
-.bs-intro-sound{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:10px 18px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#084039;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;z-index:2}
-.bs-intro-sound.on{display:inline-flex}
-.bs-intro-skip{position:absolute;top:14px;left:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:17px;line-height:1;cursor:pointer;z-index:2}
 @keyframes bsIntroOut{to{opacity:0}}
 </style>
 <script>
@@ -1481,9 +1477,9 @@ document.documentElement.className += ' js';
   </a>
 </div>
 
-<script src="assets/js/motion.js?v=20261219104727" defer></script>
-<script src="assets/js/api-config.js?v=20261219104727" defer></script>
-<script src="assets/js/site.js?v=20261219104727" defer></script>
+<script src="assets/js/motion.js?v=20261219105118" defer></script>
+<script src="assets/js/api-config.js?v=20261219105118" defer></script>
+<script src="assets/js/site.js?v=20261219105118" defer></script>
 
 </body>
 </html>
