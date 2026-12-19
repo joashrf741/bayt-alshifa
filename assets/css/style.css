@@ -50,29 +50,6 @@ img{max-width:100%;height:auto;display:block}
 
 .wrap{width:100%;max-width:1140px;margin-inline:auto;padding-inline:18px}
 
-/* ---------- intro (logo spin + fly to header) ---------- */
-.intro{display:none}
-.js .intro{
-  display:grid;
-  position:fixed;inset:0;z-index:200;
-  background:var(--hero-bg);
-  display:grid;place-items:center;
-  transition:opacity .38s ease;
-}
-.intro.done{opacity:0;pointer-events:none}
-.js .intro.done{display:grid}
-.intro-logo{
-  width:clamp(118px,32vw,168px);
-  opacity:0;
-  transform:scale(.82);
-  will-change:transform,opacity;
-}
-.intro-logo img{width:100%;height:auto;display:block}
-
-/* header logo hidden while the intro logo is still flying to it */
-.js .brand-logo{transition:opacity .25s ease}
-html.intro-running .brand-logo{opacity:0}
-
 /* ---------- top bar ---------- */
 .topbar{
   position:sticky;top:0;z-index:40;
@@ -200,18 +177,6 @@ h1{
 .hero-photo img{
   width:min(92vw,430px);height:auto;
 }
-
-/* ---------- hero entrance ---------- */
-.js .hero-anim{transition:opacity .3s ease, transform .45s cubic-bezier(.22,.75,.2,1)}
-.js .eyebrow{opacity:0;transform:translateY(-16px)}
-.js h1{opacity:0;transform:translateY(-34px)}
-.js .hero-photo{opacity:0;transform:translateY(28px) scale(.94)}
-.js .hero-side{opacity:0;transform:translateY(18px)}
-
-html.revealed .eyebrow{opacity:1;transform:none;transition-delay:.02s}
-html.revealed h1{opacity:1;transform:none;transition-delay:.06s}
-html.revealed .hero-photo{opacity:1;transform:none;transition-delay:.18s}
-html.revealed .hero-side{opacity:1;transform:none;transition-delay:.28s}
 
 /* ---------- content panel ---------- */
 .panel{padding:34px 0 40px}
@@ -381,8 +346,6 @@ html.revealed .hero-side{opacity:1;transform:none;transition-delay:.28s}
   html{scroll-behavior:auto}
   *{transition:none!important;animation:none!important}
   .js .eyebrow,.js h1,.js .hero-photo,.js .hero-side{opacity:1!important;transform:none!important}
-  html.intro-running .brand-logo{opacity:1}
-  .intro{display:none}
 }
 
 /* ---------- 404 ---------- */
@@ -585,4 +548,3 @@ main{position:relative;z-index:1}
 /* ---------- focus: مفيش إطار أصفر من اللمس، بس للكيبورد ---------- */
 a:focus,button:focus,summary:focus,input:focus,textarea:focus{outline:none}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-#intro,#intro *{outline:none!important}

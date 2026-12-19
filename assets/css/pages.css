@@ -213,38 +213,9 @@ select{width:100%;font-family:inherit;font-weight:700;font-size:1rem;color:var(-
   .form-note{font-size:.82rem;margin:12px 0}
 }
 
-/* لوجو الانترو: SVG طبقات (إيدين ← قوس ← بيت ← قلب)
-   الحركة CSS خالص، بتبدأ مع أول رسمة — مفيش انتظار لأي سكربت */
-.intro-logo svg{width:100%;height:auto;display:block}
-.intro-logo .ly{opacity:1;transform-box:fill-box;transform-origin:50% 50%}
-.intro-logo .ly-hands{animation:lyIn .3s cubic-bezier(.22,.8,.25,1) both}
-.intro-logo .ly-arc{animation:lyIn .3s cubic-bezier(.22,.8,.25,1) .12s both}
-.intro-logo .ly-house{animation:lyIn .3s cubic-bezier(.22,.8,.25,1) .24s both}
-.intro-logo .ly-heart{animation:lyIn .32s cubic-bezier(.22,.8,.25,1) .36s both}
-@keyframes lyIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){
-  .intro-logo .ly{animation:none!important;opacity:1;transform:none}
-}
-
 /* ---------- إعادة التحميل: الهيرو بيترسم من أول فريم ----------
    مفيش opacity:0 ولا انتظار سكربت. الحركة تحسين فوق محتوى ظاهر. */
 .hero-photo img{filter:drop-shadow(0 16px 22px rgba(0,0,0,.2))}
-/* خط أخضر غامق رفيع بيعدي كلمسة، مش بيغطي الكلام */
-.hero::after{
-  content:'';position:absolute;left:0;right:0;bottom:0;height:6px;z-index:3;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(4,63,61,0),#043f3d 20%,#054a48 80%,rgba(4,63,61,0));
-  transform:translateX(-100%);
-}
-html.band .hero::after{animation:bandLine .62s cubic-bezier(.4,.6,.25,1) forwards}
-@keyframes bandLine{
-  0%{opacity:1;transform:translateX(-100%)}
-  70%{opacity:1;transform:translateX(0)}
-  100%{opacity:0;transform:translateX(100%)}
-}
-@media (prefers-reduced-motion:reduce){
-  html.band .hero::after{animation:none;opacity:0}
-}
-
 /* شريط العرض فوق الموقع */
 .promo{
   background:linear-gradient(90deg,#043f3d,#0a5f5c 60%,#043f3d);
@@ -264,28 +235,6 @@ html.band .hero::after{animation:bandLine .62s cubic-bezier(.4,.6,.25,1) forward
 
 /* الهيرو ظاهر من أول فريم — مفيش opacity:0 ولا انتظار سكربت.
    (القواعد دي بتلغي إخفاء v8 اللي كان بيستنى الـ JS) */
-.js .eyebrow,.js h1,.js .hero-photo,.js .hero-side,
-.js:not(.revealed) .eyebrow,.js:not(.revealed) h1,
-.js:not(.revealed) .hero-photo,.js:not(.revealed) .hero-side{
+.js .eyebrow,.js h1,.js .hero-photo,.js .hero-side{
   opacity:1!important;transform:none!important;
-}
-/* اللمسة بعد ما الستارة تشيل: نزلة خفيفة جدًا للكلام — تحسين مش إظهار */
-html.band h1{animation:heroNudge .5s cubic-bezier(.22,.75,.2,1) both}
-@keyframes heroNudge{from{transform:translateY(6px)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){html.band h1{animation:none}}
-
-/* اللوجو ظاهر من أول فريم (مش مستني السكربت) */
-.js .intro .intro-logo,html.intro-running .intro-logo{opacity:1!important}
-
-/* الستارة تشيل بعد ٢.٣ ثانية من أول رسمة — حتى لو السكربت لسه ما وصلش */
-html.css-ready .js .intro{animation:introLift .32s ease 1.2s forwards}
-/* لو السكربت وصل في وقته، الحركة الكاملة بتشتغل والاحتياطي بيتلغي */
-html.intro-live .intro{animation:none}
-@keyframes introLift{to{opacity:0}}
-/* اللوجو يتنفس شوية وهو مستني السكربت (مش شاشة ساكتة) */
-.intro-logo{animation:logoBreathe 1.6s ease-in-out infinite alternate}
-@keyframes logoBreathe{from{transform:scale(.97)}to{transform:scale(1.03)}}
-@media (prefers-reduced-motion:reduce){
-  .js .intro{animation:none}
-  .intro-logo{animation:none}
 }

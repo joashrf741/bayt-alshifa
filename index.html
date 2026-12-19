@@ -9,7 +9,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219074940';
+  var BUILD = '20261219075720';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -53,29 +53,1129 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
 <style>
 html,body{margin:0;background:#0a6a66}
-#intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 90% at 85% 0%,#16b3a3 0%,rgba(22,179,163,0) 55%),linear-gradient(160deg,#0e8f85 0%,#0a6a66 45%,#054a48 100%)}
-#intro .intro-logo{width:clamp(118px,32vw,168px);opacity:1}
-#intro svg{width:100%;height:auto;display:block}
 .js .eyebrow,.js h1,.js .hero-photo,.js .hero-side{opacity:1!important;transform:none!important}
 </style>
-<link rel="stylesheet" href="assets/css/style.css?v=20261219074940" media="print" onload="this.media='all';window.__css=1"><noscript><link rel="stylesheet" href="assets/css/style.css?v=20261219074940"></noscript>
-<link rel="stylesheet" href="assets/css/booking.css?v=20261219074940" media="print" onload="this.media='all';window.__css=1"><noscript><link rel="stylesheet" href="assets/css/booking.css?v=20261219074940"></noscript>
-<link rel="stylesheet" href="assets/css/pages.css?v=20261219074940" media="print" onload="this.media='all';window.__css=1"><noscript><link rel="stylesheet" href="assets/css/pages.css?v=20261219074940"></noscript>
+<style>
+/* style.css + booking.css + pages.css مدمجين: أول رسمة بتطلع مظبوطة من غير أي طلب CSS */
+/* بيت الشفاء — stylesheet */
+
+@font-face{
+  font-family:'Cairo';
+  font-style:normal;
+  font-weight:200 900;
+  font-display:swap;
+  src:url(../fonts/cairo-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF;
+}
+@font-face{
+  font-family:'Cairo';
+  font-style:normal;
+  font-weight:200 900;
+  font-display:swap;
+  src:url(../fonts/cairo-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122;
+}
+
+:root{
+  --teal-900:#054a48;
+  --teal-800:#0a5f5c;
+  --teal-700:#0d7a74;
+  --teal-500:#12a094;
+  --teal-100:#e6f5f2;
+  --yellow:#ffd200;
+  --yellow-deep:#f0c000;
+  --ink:#0c3b39;
+  --paper:#f5fbfa;
+  --white:#fff;
+  --radius:22px;
+  --shadow:0 18px 40px rgba(5,60,58,.14);
+  --hero-bg:radial-gradient(120% 90% at 85% 0%, #16b3a3 0%, rgba(22,179,163,0) 55%),
+            linear-gradient(160deg,#0e8f85 0%, #0a6a66 45%, #054a48 100%);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.75;
+}
+
+img{max-width:100%;height:auto;display:block}
+
+.wrap{width:100%;max-width:1140px;margin-inline:auto;padding-inline:18px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(5,74,72,.97);
+  border-bottom:1px solid rgba(255,255,255,.10);
+}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:9px}
+
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--white)}
+.brand-logo{
+  width:46px;height:auto;flex:0 0 46px;
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text strong{font-size:1.15rem;font-weight:900;letter-spacing:0}
+.brand-text .latin{font-size:.68rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
+
+.topbar-call{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--yellow);color:#3a2f00;
+  font-weight:900;font-size:.9rem;text-decoration:none;
+  padding:8px 14px;border-radius:999px;white-space:nowrap;
+}
+.topbar-call svg{width:17px;height:17px;fill:currentColor}
+.topbar-call span{direction:ltr;font-feature-settings:"tnum"}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  background:var(--hero-bg);
+  color:var(--white);
+  padding-top:22px;
+}
+.hero-shapes{position:absolute;inset:0;pointer-events:none}
+.shape{position:absolute;display:block}
+.sq1{
+  width:220px;height:220px;top:-60px;left:-40px;
+  background:rgba(255,255,255,.07);
+  border-radius:26px;transform:rotate(28deg);
+}
+.sq2{
+  width:150px;height:150px;top:34%;right:-60px;
+  background:rgba(255,255,255,.05);
+  border-radius:20px;transform:rotate(18deg);
+}
+.sq3{
+  width:120px;height:120px;bottom:18%;left:8%;
+  border:2px solid rgba(255,255,255,.14);
+  border-radius:18px;transform:rotate(45deg);
+}
+.glow{
+  width:340px;height:340px;bottom:-140px;right:-90px;
+  background:radial-gradient(circle,rgba(255,210,0,.22),rgba(255,210,0,0) 70%);
+  border-radius:50%;
+}
+
+.hero-in{
+  position:relative;z-index:2;
+  display:grid;
+  grid-template-areas:"eyebrow" "name" "side" "photo";
+  justify-items:center;
+  text-align:center;
+}
+
+.eyebrow{
+  grid-area:eyebrow;
+  margin:0;
+  color:var(--yellow);
+  font-weight:900;
+  font-size:1.5rem;
+  line-height:1.2;
+  position:relative;display:inline-block;
+  padding-bottom:8px;
+}
+.eyebrow span{position:relative;z-index:2}
+.swoosh{
+  position:absolute;right:-6px;left:-6px;bottom:0;width:calc(100% + 12px);
+  height:16px;color:var(--yellow);opacity:.9;
+}
+
+h1{
+  grid-area:name;
+  margin:6px 0 12px;
+  font-size:clamp(2.35rem,10.5vw,3.5rem);
+  line-height:1.16;
+  font-weight:900;
+  letter-spacing:-.5px;
+  text-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+
+.hero-side{grid-area:side;display:flex;flex-direction:column;align-items:center}
+
+.badge{
+  display:inline-block;margin:0;
+  background:var(--yellow);color:#3a2f00;
+  font-weight:900;font-size:1rem;
+  padding:7px 22px;border-radius:999px;
+  box-shadow:0 10px 22px rgba(0,0,0,.18);
+}
+
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-width:138px;
+  padding:13px 22px;border-radius:999px;
+  font-weight:900;font-size:1.02rem;text-decoration:none;
+  box-shadow:0 12px 26px rgba(0,0,0,.18);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.btn svg{width:19px;height:19px;fill:currentColor;flex:0 0 auto}
+.btn:active{transform:translateY(1px)}
+.btn-call{background:var(--white);color:var(--teal-800)}
+.btn-wa{background:#25d366;color:#053d2a}
+@media (hover:hover){
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(0,0,0,.22)}
+}
+
+.hero-photo{
+  grid-area:photo;
+  position:relative;
+  display:flex;justify-content:center;align-items:flex-end;
+  width:100%;
+  margin-top:14px;
+}
+.hero-photo img{
+  width:min(92vw,430px);height:auto;
+}
+
+/* ---------- content panel ---------- */
+.panel{padding:34px 0 40px}
+.block{margin-bottom:30px}
+.block:last-child{margin-bottom:0}
+
+.h2{
+  display:flex;align-items:center;gap:10px;
+  font-size:1.45rem;font-weight:900;margin:0 0 14px;color:var(--teal-800);
+}
+.tick{
+  width:34px;height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--yellow),var(--yellow-deep));
+  flex:0 0 34px;
+}
+
+.services{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.services li{
+  display:flex;align-items:center;gap:14px;
+  background:var(--white);
+  border:1px solid #dcefeb;
+  border-radius:var(--radius);
+  padding:16px 18px;
+  font-weight:700;font-size:1.06rem;
+  box-shadow:0 10px 24px rgba(9,80,76,.07);
+}
+.ico{
+  width:38px;height:38px;flex:0 0 38px;border-radius:50%;
+  background:var(--teal-100);
+  display:grid;place-items:center;
+}
+.ico svg{width:22px;height:22px;fill:var(--teal-700)}
+
+.hours-card{
+  display:flex;align-items:center;gap:14px;
+  background:linear-gradient(150deg,#0e8f85,#075f5b);
+  color:var(--white);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  box-shadow:var(--shadow);
+}
+.hours-card p{margin:0;font-weight:900;font-size:1.12rem}
+.clock{
+  width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+  background:rgba(255,255,255,.16);
+  display:grid;place-items:center;
+}
+.clock svg{width:26px;height:26px;fill:var(--yellow)}
+
+.addr-card{
+  display:flex;gap:14px;align-items:flex-start;
+  background:var(--white);
+  border:1px solid #dcefeb;border-radius:var(--radius);
+  padding:18px 20px;box-shadow:0 10px 24px rgba(9,80,76,.07);
+}
+.addr-card p{margin:0;font-weight:700;font-size:1.05rem;line-height:1.8}
+.pin{
+  width:40px;height:40px;flex:0 0 40px;border-radius:12px;
+  background:#fff6cf;display:grid;place-items:center;
+}
+.pin svg{width:24px;height:24px;fill:var(--teal-700)}
+
+.contact-block{
+  text-align:center;
+  background:var(--white);
+  border:1px solid #dcefeb;border-radius:26px;
+  padding:24px 18px 26px;
+  box-shadow:0 12px 30px rgba(9,80,76,.09);
+}
+.phone-big{
+  display:inline-block;
+  font-size:clamp(1.7rem,8vw,2.4rem);
+  font-weight:900;color:var(--teal-800);
+  text-decoration:none;letter-spacing:1px;
+  font-feature-settings:"tnum";
+  line-height:1.2;
+}
+.contact-block .cta{margin-top:16px}
+
+/* ---------- footer ---------- */
+.foot{
+  background:linear-gradient(180deg,#0a5f5c,#054a48);
+  color:#dff2ef;text-align:center;
+  padding:30px 0 calc(34px + 84px + env(safe-area-inset-bottom));
+}
+.foot-logo{
+  width:66px;height:auto;object-fit:contain;margin:0 auto 10px;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));
+}
+.foot-name{margin:0;font-weight:900;font-size:1.3rem;color:var(--white)}
+.foot .latin{display:block;font-size:.7rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
+.foot-doc{margin:10px 0 0;font-weight:700;font-size:.95rem;color:#c7e7e2}
+.foot-phone{margin:6px 0 0}
+.foot-phone a{color:var(--yellow);font-weight:900;text-decoration:none;font-size:1.05rem}
+
+/* ---------- mobile dock ---------- */
+.dock{
+  position:fixed;inset-inline:0;bottom:0;z-index:50;
+  display:flex;gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(5,74,72,.94);
+  border-top:1px solid rgba(255,255,255,.12);
+}
+.dock-btn{
+  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 10px;border-radius:14px;
+  font-weight:900;font-size:1rem;text-decoration:none;
+}
+.dock-btn svg{width:20px;height:20px;fill:currentColor}
+.dock-call{background:var(--white);color:var(--teal-800)}
+.dock-wa{background:#25d366;color:#053d2a}
+
+/* ---------- desktop ---------- */
+@media (min-width:760px){
+  .services{grid-template-columns:repeat(3,1fr)}
+  .services li{padding:20px 22px;font-size:1.1rem;line-height:1.55}
+  .foot-logo{width:74px}
+}
+
+@media (min-width:920px){
+  .dock{display:none}
+  .foot{padding-bottom:34px}
+
+  .topbar-in{padding-block:10px}
+  .brand-logo{width:54px;flex-basis:54px}
+  .brand-text strong{font-size:1.3rem}
+
+  .hero{padding-top:0}
+  .hero-in{
+    grid-template-columns:1.04fr .96fr;
+    grid-template-areas:
+      "eyebrow photo"
+      "name    photo"
+      "side    photo";
+    align-items:end;
+    justify-items:start;
+    text-align:right;
+    min-height:570px;
+    column-gap:24px;
+  }
+  .eyebrow{align-self:end;margin-bottom:2px}
+  .eyebrow{font-size:1.75rem}
+  h1{font-size:clamp(3rem,4.4vw,4.1rem);margin-bottom:16px;align-self:start}
+  .badge{font-size:1.12rem}
+  .hero-side{align-self:start;align-items:flex-start;padding-bottom:46px}
+  .cta{justify-content:flex-start}
+  .hero-photo{
+    grid-row:1 / span 3;
+    align-self:end;justify-self:end;
+    margin-top:0;
+  }
+  .hero-photo img{width:auto;height:clamp(430px,46vw,570px);max-width:none}
+
+  .panel{padding:52px 0 56px}
+  .block{margin-bottom:44px}
+  .h2{font-size:1.6rem;margin-bottom:18px}
+  .hours-card{max-width:620px}
+  .addr-card{max-width:720px}
+  .contact-block{max-width:620px;margin-inline:auto;padding:30px}
+  .block-urgent{max-width:620px;margin-bottom:34px}
+  .urgent{padding:22px 24px;gap:16px}
+  .urgent-title{font-size:1.4rem}
+  .urgent-line{font-size:1rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+  .js .eyebrow,.js h1,.js .hero-photo,.js .hero-side{opacity:1!important;transform:none!important}
+}
+
+/* ---------- 404 ---------- */
+.nf-body{
+  min-height:100vh;
+  background:var(--hero-bg);
+  color:var(--white);
+  display:grid;place-items:center;
+  padding:34px 18px;
+  text-align:center;
+}
+.nf{max-width:520px}
+.nf-logo{width:96px;height:auto;margin:0 auto 12px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.3))}
+.nf-name{margin:0;font-weight:900;font-size:1.5rem}
+.nf-body .latin{display:block;font-size:.72rem;letter-spacing:.08em;color:var(--yellow);font-weight:700}
+.nf-code{
+  margin:26px 0 0;font-size:clamp(4rem,20vw,6rem);font-weight:900;line-height:1;
+  color:var(--yellow);text-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+.nf-msg{margin:10px 0 0;font-weight:700;font-size:1.15rem;color:#e8f7f4}
+.nf .cta{margin-top:26px}
+.btn-home{background:var(--yellow);color:#3a2f00}
+.nf .btn-call{background:var(--white);color:var(--teal-800)}
+
+/* =====================================================================
+   motion layer — scroll reveal, card motion, counters, ambient background
+   transform/opacity only · respects prefers-reduced-motion
+   ===================================================================== */
+
+/* ---------- ambient background (fixed, behind everything) ---------- */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx i{position:absolute;display:block;border-radius:50%;backface-visibility:hidden}
+.bgfx .b1{
+  width:34vmax;height:34vmax;top:-12vmax;inset-inline-end:-12vmax;
+  background:radial-gradient(circle,rgba(18,160,148,.17),rgba(18,160,148,0) 66%);
+  animation:blobA 30s ease-in-out infinite alternate;
+}
+.bgfx .b2{
+  width:28vmax;height:28vmax;bottom:-10vmax;inset-inline-start:-12vmax;
+  background:radial-gradient(circle,rgba(255,210,0,.14),rgba(255,210,0,0) 66%);
+  animation:blobB 36s ease-in-out infinite alternate;
+}
+.bgfx .b3{
+  width:18vmax;height:18vmax;top:42%;inset-inline-start:46%;
+  background:radial-gradient(circle,rgba(13,122,116,.13),rgba(13,122,116,0) 66%);
+  animation:blobC 26s ease-in-out infinite alternate;
+}
+@keyframes blobA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-6vmax,7vmax,0) scale(1.14)}}
+@keyframes blobB{from{transform:translate3d(0,0,0) scale(1.08)}to{transform:translate3d(7vmax,-5vmax,0) scale(.94)}}
+@keyframes blobC{from{transform:translate3d(-4vmax,3vmax,0) scale(.94)}to{transform:translate3d(5vmax,-6vmax,0) scale(1.12)}}
+.fx-paused .bgfx i,
+.fx-paused .shape,
+.fx-paused .urgent,
+.fx-paused .urgent *{animation-play-state:paused!important}
+
+main{position:relative;z-index:1}
+.foot{position:relative;z-index:1}
+
+/* ---------- hero: living shapes + floating photo ---------- */
+.sq1{animation:drift1 34s ease-in-out infinite alternate}
+.sq2{animation:drift2 40s ease-in-out infinite alternate}
+.sq3{animation:drift3 19s ease-in-out infinite alternate}
+.glow{animation:drift4 24s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:rotate(28deg) translate3d(0,0,0)}to{transform:rotate(37deg) translate3d(-12px,16px,0)}}
+@keyframes drift2{from{transform:rotate(18deg) translate3d(0,0,0)}to{transform:rotate(10deg) translate3d(14px,-18px,0)}}
+@keyframes drift3{from{transform:rotate(45deg) translate3d(0,0,0)}to{transform:rotate(60deg) translate3d(-10px,-12px,0)}}
+@keyframes drift4{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-18px,-14px,0) scale(1.12)}}
+
+/* ---------- scroll reveal ---------- */
+.js [data-rv]{
+  opacity:0;
+  transform:translate3d(0,var(--rv-y,12px),0) rotate(var(--rot,0deg)) scale(var(--sc,1));
+  transition:opacity .28s ease, transform .42s cubic-bezier(.22,.8,.25,1), box-shadow .3s ease;
+  transition-delay:var(--d,0ms);
+}
+.js [data-rv].rv-in{--rv-y:0px;--sc:1;opacity:1}
+.js [data-rv].rv-done{transition-delay:0ms;will-change:auto}
+.js [data-rv="big"]{--rv-y:22px;--sc:.97}
+
+/* small details that ride along with the reveal */
+.js [data-rv] .tick{transform:scaleX(.25);opacity:.35;transition:transform .65s .18s cubic-bezier(.22,.8,.25,1),opacity .5s .18s ease}
+.js [data-rv].rv-in .tick{transform:none;opacity:1}
+.js [data-rv] .ico{transform:scale(.55);opacity:0;transition:transform .5s .12s cubic-bezier(.22,.9,.3,1.3),opacity .4s .12s ease}
+.js [data-rv].rv-in .ico{transform:none;opacity:1}
+.tick{transform-origin:right center}
+.services li:nth-child(1){--d:40ms}
+.services li:nth-child(2){--d:130ms}
+.services li:nth-child(3){--d:220ms}
+
+/* ---------- card motion on hover / touch ---------- */
+.services li,
+.hours-card,
+.addr-card,
+.contact-block,
+.urgent{transition:opacity .5s ease, transform .72s cubic-bezier(.22,.8,.25,1), box-shadow .32s ease}
+
+@media (hover:hover){
+  .js .services li[data-rv].rv-in:hover{--rv-y:-5px;--rot:-.7deg;--sc:1.03;box-shadow:0 20px 40px rgba(9,80,76,.16)}
+  .js .hours-card[data-rv].rv-in:hover{--rv-y:-4px;--rot:.6deg;--sc:1.015;box-shadow:0 22px 46px rgba(5,60,58,.22)}
+  .js .addr-card[data-rv].rv-in:hover{--rv-y:-4px;--rot:-.5deg;--sc:1.015;box-shadow:0 20px 40px rgba(9,80,76,.15)}
+  .js .contact-block[data-rv].rv-in:hover{--rv-y:-3px;--sc:1.008;box-shadow:0 20px 44px rgba(9,80,76,.14)}
+  .js .urgent[data-rv].rv-in:hover{--rv-y:-5px;--sc:1.02;box-shadow:0 26px 54px rgba(5,60,58,.34)}
+  .js .services li[data-rv].rv-in:hover .ico{transform:scale(1.08) rotate(-6deg)}
+}
+@media (hover:none){
+  .services li:active{--sc:.985}
+  .hours-card:active,.addr-card:active,.contact-block:active{--sc:.99}
+  .urgent:active{--sc:.985}
+}
+
+/* ---------- emergency card ---------- */
+.block-urgent{position:relative;margin-bottom:26px}
+.block-urgent::before{
+  content:"";position:absolute;inset:0;border-radius:24px;
+  border:2px solid rgba(255,210,0,.65);pointer-events:none;z-index:2;
+  animation:ringPulse 3.6s ease-out infinite;
+}
+@keyframes ringPulse{
+  0%{transform:scale(.965);opacity:.9}
+  65%{transform:scale(1.028);opacity:0}
+  100%{transform:scale(1.028);opacity:0}
+}
+.urgent{
+  position:relative;z-index:1;
+  display:flex;align-items:center;gap:12px;
+  padding:19px 18px;border-radius:24px;overflow:hidden;
+  text-decoration:none;color:var(--white);
+  background:linear-gradient(135deg,#054a48 0%,#0a6a66 54%,#0e8f85 100%);
+  box-shadow:0 18px 40px rgba(5,60,58,.28);
+  isolation:isolate;
+}
+.urgent::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(108deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.10) 47%,rgba(255,210,0,.10) 51%,rgba(255,210,0,0) 64%);
+  transform:translate3d(-130%,0,0);
+  animation:sheen 5.6s ease-in-out infinite;
+}
+@keyframes sheen{0%{transform:translate3d(-130%,0,0)}52%,100%{transform:translate3d(130%,0,0)}}
+.urgent:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
+.urgent-head{display:flex;align-items:center;gap:10px}
+.urgent-dot{
+  position:relative;flex:0 0 11px;width:11px;height:11px;border-radius:50%;
+  background:var(--yellow);box-shadow:0 0 0 0 rgba(255,210,0,.5);
+}
+.urgent-dot::after{
+  content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,210,0,.55);
+  animation:dotPulse 2.8s ease-out infinite;
+}
+@keyframes dotPulse{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(2.8);opacity:0}}
+.urgent-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.urgent-title{
+  font-size:1.28rem;font-weight:900;line-height:1.35;color:var(--yellow);
+  text-shadow:0 6px 18px rgba(0,0,0,.25);
+}
+.urgent-line{font-size:.95rem;font-weight:700;color:#e6f7f4;line-height:1.6}
+.urgent-ico{
+  flex:0 0 44px;width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.16);display:grid;place-items:center;
+  animation:ringWiggle 4.6s ease-in-out infinite;
+}
+.urgent-ico svg{width:24px;height:24px;fill:var(--yellow)}
+@keyframes ringWiggle{
+  0%,62%,100%{transform:rotate(0deg)}
+  68%{transform:rotate(-12deg)}
+  74%{transform:rotate(10deg)}
+  80%{transform:rotate(-6deg)}
+  86%{transform:rotate(3deg)}
+}
+
+/* ---------- counters ---------- */
+.num{display:inline-block;min-width:1.05ch;text-align:center;font-feature-settings:"tnum"}
+
+/* ---------- phone (small screens): trim ambient cost ---------- */
+@media (max-width:600px){
+  .bgfx .b3{display:none}
+  .bgfx .b1{width:26vmax;height:26vmax}
+  .bgfx .b2{width:22vmax;height:22vmax}
+  .sq3,.glow{animation:none}
+}
+
+/* ---------- motion off ---------- */
+@media (prefers-reduced-motion:reduce){
+  .js [data-rv]{opacity:1!important;transform:none!important}
+  .js [data-rv] .tick,
+  .js [data-rv] .ico{transform:none!important;opacity:1!important}
+  .bgfx{display:none}
+  .block-urgent::before{display:none}
+}
+
+
+/* ---------- ظل خفيف تحت صورة الدكتور بدل الفلتر ---------- */
+.hero-photo{position:relative}
+.hero-photo::before{
+  content:"";position:absolute;inset-inline:8%;bottom:1%;height:20%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.20),rgba(0,0,0,0) 70%);
+  pointer-events:none;
+}
+.hero-photo img{position:relative;z-index:1}
+
+/* ---------- focus: مفيش إطار أصفر من اللمس، بس للكيبورد ---------- */
+a:focus,button:focus,summary:focus,input:focus,textarea:focus{outline:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+/* =====================================================================
+   بيت الشفاء — صفحة الحجز + كارت الحجز في الصفحة الرئيسية
+   بيعتمد على متغيّرات style.css. transform/opacity بس، ويحترم
+   prefers-reduced-motion.
+   ===================================================================== */
+
+/* ---------- كارت «احجز دورك» في الصفحة الرئيسية ---------- */
+.block-book{position:relative;margin-bottom:26px}
+.book-card{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:14px;
+  background:var(--white);
+  border:1px solid #dcefeb;
+  border-radius:24px;
+  padding:17px 18px;
+  text-decoration:none;color:var(--ink);
+  box-shadow:0 12px 28px rgba(9,80,76,.10);
+}
+.book-card::before{
+  content:"";position:absolute;inset-block:0;inset-inline-start:0;width:7px;
+  background:linear-gradient(180deg,var(--yellow),var(--yellow-deep));
+}
+.book-ico{
+  width:52px;height:52px;flex:0 0 52px;border-radius:16px;
+  background:var(--teal-100);display:grid;place-items:center;
+}
+.book-ico svg{width:27px;height:27px;fill:none;stroke:var(--teal-700);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.book-txt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.book-title{font-weight:900;font-size:1.22rem;color:var(--teal-800);line-height:1.4}
+.book-line{font-weight:700;font-size:.93rem;color:#4a7d79;line-height:1.5}
+.book-go{
+  width:40px;height:40px;flex:0 0 40px;border-radius:50%;
+  background:var(--teal-800);display:grid;place-items:center;color:var(--yellow);
+  transition:transform .25s cubic-bezier(.22,.9,.3,1.3),background .25s ease;
+}
+.book-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){
+  .js .book-card[data-rv].rv-in:hover{--rv-y:-5px;--sc:1.02;box-shadow:0 24px 48px rgba(5,60,58,.18)}
+  .js .book-card[data-rv].rv-in:hover .book-go{transform:translateX(-4px) scale(1.06);background:var(--teal-700)}
+  .js .book-card[data-rv].rv-in:hover .book-ico svg{transform:scale(1.06) rotate(-4deg)}
+}
+@media (hover:none){
+  .book-card:active{--sc:.985}
+}
+.book-ico svg{transition:transform .3s cubic-bezier(.22,.9,.3,1.3)}
+
+/* ---------- صفحة الحجز ---------- */
+.bookpage{position:relative;z-index:1;padding:20px 0 34px}
+.topbar-back{
+  background:rgba(255,255,255,.14);color:#fff;
+  border:1px solid rgba(255,255,255,.30);box-shadow:none;
+}
+.topbar-back svg{width:16px;height:16px}
+.topbar-back span{direction:rtl;font-feature-settings:normal}
+
+.page-head{text-align:center;padding:4px 0 20px}
+.ph-logo{width:64px;height:auto;margin:0 auto 6px;filter:drop-shadow(0 8px 18px rgba(5,60,58,.18))}
+.bookpage .ph-title{
+  grid-area:auto;
+  margin:0;font-size:clamp(1.85rem,8vw,2.5rem);line-height:1.25;
+  font-weight:900;color:var(--teal-800);letter-spacing:0;text-shadow:none;
+}
+.ph-sub{margin:4px 0 0;font-weight:700;color:#4a7d79;font-size:1rem}
+
+.book-form{margin:0}
+.fcard{
+  background:var(--white);
+  border:1px solid #dcefeb;
+  border-radius:var(--radius);
+  padding:15px 15px 17px;
+  box-shadow:0 10px 24px rgba(9,80,76,.07);
+  margin-bottom:16px;
+}
+.fcard-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step{
+  width:30px;height:30px;flex:0 0 30px;border-radius:50%;
+  background:var(--teal-800);color:var(--yellow);
+  display:grid;place-items:center;font-weight:900;font-size:.95rem;
+}
+.fcard-head h2{margin:0;font-size:1.1rem;font-weight:900;color:var(--teal-800)}
+.opt-tag{
+  margin-inline-start:auto;font-size:.72rem;font-weight:800;color:#5f8b87;
+  background:#eef7f5;border:1px solid #dcefeb;border-radius:999px;padding:3px 11px;white-space:nowrap;
+}
+.fnote{margin:0 0 10px;font-size:.85rem;font-weight:600;color:#6d908d;line-height:1.6}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-weight:800;font-size:.94rem;margin-bottom:6px;color:#17524f}
+.field input,.field textarea{
+  width:100%;font-family:inherit;font-size:1rem;font-weight:600;color:var(--ink);
+  background:#f7fcfb;border:1.5px solid #d6ebe7;border-radius:14px;
+  padding:12px 14px;line-height:1.6;
+  transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  -webkit-appearance:none;appearance:none;
+}
+.field input[dir="ltr"]{text-align:left}
+.field textarea{min-height:74px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:#9ab5b2;font-weight:600}
+.field input:focus,.field textarea:focus{
+  outline:none;border-color:var(--teal-500);background:#fff;
+  box-shadow:0 0 0 4px rgba(18,160,148,.14);
+}
+.field.bad input,.field.bad textarea{border-color:#e2a63c;background:#fffdf6;box-shadow:0 0 0 4px rgba(226,166,60,.14)}
+.hint{margin:5px 0 0;font-size:.8rem;font-weight:600;color:#6d908d}
+
+/* ---------- اليوم ---------- */
+.dates{
+  display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.dates::-webkit-scrollbar{display:none}
+.date-chip{
+  flex:0 0 auto;font-family:inherit;cursor:pointer;
+  border:1.5px solid #d6ebe7;background:#fff;border-radius:14px;
+  padding:7px 13px;text-align:center;line-height:1.35;
+  font-weight:900;font-size:.9rem;color:var(--teal-800);
+  transition:transform .16s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.date-chip small{display:block;font-size:.72rem;font-weight:700;color:#7a9a97;margin-top:1px}
+.date-chip[aria-pressed="true"]{background:var(--teal-800);border-color:var(--teal-800);color:#fff}
+.date-chip[aria-pressed="true"] small{color:var(--yellow)}
+.date-chip:active{transform:scale(.96)}
+
+/* ---------- المواعيد ---------- */
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.slot{
+  font-family:inherit;cursor:pointer;
+  border:1.5px solid #d6ebe7;background:#fff;border-radius:12px;
+  padding:9px 2px;font-weight:800;font-size:.85rem;color:var(--teal-800);
+  transition:transform .16s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.slot[aria-pressed="true"]{
+  background:var(--yellow);border-color:var(--yellow-deep);color:#3a2f00;
+  transform:scale(1.05);box-shadow:0 8px 18px rgba(240,192,0,.34);
+}
+.slot:active{transform:scale(.96)}
+.slot:disabled{opacity:.32;cursor:not-allowed;text-decoration:line-through}
+.slots-empty{margin:12px 0 0;font-weight:700;font-size:.9rem;color:#8a6a2a;background:#fff9e6;border:1px solid #f0e0ae;border-radius:12px;padding:10px 12px}
+
+/* ---------- الصور ---------- */
+.up-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.up-add{
+  aspect-ratio:1/1;
+  border:2px dashed #b9ded8;border-radius:16px;background:#f4fbfa;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  color:#3f8b85;font-weight:800;font-size:.8rem;cursor:pointer;text-align:center;
+  transition:background .18s ease,border-color .18s ease,transform .16s ease;
+}
+.up-add svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.up-add:active{transform:scale(.97)}
+.up-add.off{display:none}
+.thumb{
+  position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;
+  border:1px solid #dcefeb;background:#eef7f5;
+  animation:thumbIn .32s cubic-bezier(.22,.9,.3,1.2);
+}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{
+  position:absolute;inset-block-start:4px;inset-inline-end:4px;
+  width:25px;height:25px;border-radius:50%;border:0;
+  background:rgba(5,74,72,.86);color:#fff;font-weight:900;font-size:.9rem;line-height:1;
+  cursor:pointer;display:grid;place-items:center;padding:0;
+}
+@keyframes thumbIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+.up-count{margin:9px 0 0;font-size:.82rem;font-weight:700;color:#6d908d;min-height:1.2em}
+
+/* ---------- زرار الحجز ---------- */
+.submit{
+  width:100%;border:0;border-radius:999px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 20px;margin-top:4px;
+  font-family:inherit;font-weight:900;font-size:1.1rem;color:#3a2f00;
+  background:linear-gradient(135deg,var(--yellow),var(--yellow-deep));
+  box-shadow:0 14px 30px rgba(240,192,0,.34);
+  transition:transform .16s ease, box-shadow .2s ease, opacity .2s ease;
+}
+.submit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.submit:active{transform:translateY(1px) scale(.995)}
+.submit[disabled]{opacity:.62;cursor:default}
+.submit.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.form-err{
+  margin:12px 0 0;padding:12px 14px;border-radius:14px;
+  background:#fff8e8;border:1.5px solid #f0d9a4;color:#8a6a2a;
+  font-weight:800;font-size:.92rem;line-height:1.6;
+}
+.form-err a,.form-err button{
+  font-family:inherit;font-weight:900;color:var(--teal-800);
+  background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-size:.92rem;
+}
+.form-foot{margin:14px 0 0;text-align:center;font-size:.85rem;font-weight:700;color:#6d908d;line-height:1.7}
+.form-foot a{color:var(--teal-800);font-weight:900;text-decoration:none}
+
+/* ---------- شاشة التأكيد ---------- */
+.done{
+  position:relative;overflow:hidden;
+  background:var(--white);
+  border:1px solid #dcefeb;border-radius:26px;
+  padding:26px 18px 24px;text-align:center;
+  box-shadow:0 18px 40px rgba(9,80,76,.12);
+  animation:doneIn .55s cubic-bezier(.22,.9,.3,1.15) both;
+}
+@keyframes doneIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.done::before{
+  content:"";position:absolute;inset-inline:0;top:0;height:6px;
+  background:linear-gradient(90deg,var(--yellow),var(--teal-500),var(--yellow));
+  background-size:200% 100%;
+  animation:shimmer 3.4s linear infinite;
+}
+@keyframes shimmer{to{background-position:200% 0}}
+.done-badge{
+  width:62px;height:62px;margin:2px auto 10px;border-radius:50%;
+  background:var(--teal-100);display:grid;place-items:center;
+  animation:pop .6s cubic-bezier(.22,.9,.3,1.4) .1s both;
+}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.done-badge svg{width:32px;height:32px;fill:none;stroke:var(--teal-700);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.done-title{margin:0;font-size:1.05rem;font-weight:900;color:#4a7d79;letter-spacing:.02em}
+.done-num{
+  display:grid;place-items:center;
+  width:96px;height:96px;margin:6px auto 2px;border-radius:50%;
+  background:linear-gradient(140deg,var(--yellow),var(--yellow-deep));
+  color:#3a2f00;font-size:2.9rem;font-weight:900;line-height:1;
+  font-feature-settings:"tnum";
+  box-shadow:0 14px 30px rgba(240,192,0,.36);
+  animation:pop .55s cubic-bezier(.22,.9,.3,1.35) .16s both;
+}
+.done-text{
+  margin:10px 0 0;font-size:1.14rem;font-weight:900;color:var(--teal-800);line-height:1.6;
+}
+.done-sub{margin:4px 0 0;font-size:.95rem;font-weight:700;color:#6d908d}
+.done .cta{margin-top:20px}
+.done-note{margin:16px 0 0;font-size:.82rem;font-weight:700;color:#93aeab}
+.btn-ghost{background:var(--white);color:var(--teal-800);box-shadow:none;border:2px solid var(--teal-100)}
+
+/* ---------- footer مختصر ---------- */
+.foot-mini{padding:22px 0 26px}
+.foot-mini .foot-logo{display:none}
+
+/* ---------- تابلت / ديسكتوب ---------- */
+@media (min-width:600px){
+  .slots{grid-template-columns:repeat(6,1fr)}
+  .up-grid{grid-template-columns:repeat(5,1fr)}
+  .fcard{padding:20px 22px 22px;margin-bottom:18px}
+  .field input,.field textarea{font-size:1.02rem}
+}
+@media (min-width:760px){
+  .bookpage{padding:26px 0 40px}
+  .book-form{max-width:620px;margin-inline:auto}
+  .page-head{padding-bottom:26px}
+  .ph-logo{width:74px}
+  .done{max-width:620px;margin-inline:auto;padding:32px 26px 28px}
+  .form-foot{max-width:620px;margin-inline:auto}
+  .submit{max-width:620px;margin-inline:auto}
+  .block-book{max-width:620px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .done,.done-badge,.thumb{animation:none!important}
+  .done::before{animation:none}
+  .submit.busy svg{animation:none}
+}
+
+
+/* ---------- بلوك «مش لاقي ميعاد مناسب» ---------- */
+.slot-help{
+  margin-top:16px;padding:14px 14px 16px;border-radius:18px;
+  background:#f4fbfa;border:1.5px dashed #b9ded8;text-align:center;
+}
+.slot-help-title{margin:0;font-weight:900;font-size:1.02rem;color:var(--teal-800)}
+.slot-help-line{margin:4px 0 0;font-size:.86rem;font-weight:700;color:#5f8b87;line-height:1.65}
+.slot-help .cta{margin-top:12px;gap:10px}
+.slot-help .btn{min-width:0;flex:1 1 0;padding:11px 14px;font-size:.95rem;box-shadow:0 8px 18px rgba(0,0,0,.10)}
+.slot-help .btn svg{width:17px;height:17px}
+
+/* ---------- تدرّج دخول كروت الخدمات ---------- */
+.services li:nth-child(3n+1){--d:0ms}
+.services li:nth-child(3n+2){--d:90ms}
+.services li:nth-child(3n+3){--d:180ms}
+
+
+/* ---------- الهيرو: سطر الكشوفات والزيارات ---------- */
+.hero-line{
+  margin:10px 0 0;font-weight:800;font-size:.95rem;line-height:1.6;
+  color:#dff5f1;text-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+@media (min-width:920px){ .hero-line{font-size:1.02rem} }
+
+/* ---------- كارت الطوارئ: سطر الزيارات + قايمة الخدمات ---------- */
+.urgent-sub{
+  margin:6px 0 0;font-weight:800;font-size:.86rem;color:#c8ece6;line-height:1.6;
+}
+.urgent-list{
+  list-style:none;margin:10px 0 0;padding:0;
+  display:grid;gap:5px;
+}
+.urgent-list li{
+  display:flex;align-items:center;gap:8px;
+  font-weight:800;font-size:.85rem;color:#f0fbf9;line-height:1.5;
+}
+.urgent-list li::before{
+  content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;
+  background:var(--yellow);
+}
+
+
+/* ---------- زرار «احجز» في الهيرو ---------- */
+.btn-book{background:var(--yellow);color:#3a2f00;box-shadow:0 12px 26px rgba(240,192,0,.30)}
+.hero-side{width:100%}
+.hero-side .cta{width:100%;max-width:380px;margin-inline:auto;flex-wrap:nowrap;gap:8px}
+.hero-side .cta .btn{min-width:0;flex:1 1 0;padding:12px 6px;font-size:.95rem;gap:6px}
+.hero-side .cta .btn svg{width:17px;height:17px;flex:0 0 17px}
+.hero-side .cta .btn-book svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* ---------- سطر «نسخة تجريبية» ---------- */
+.trial-note{
+  margin:14px 0 0;text-align:center;
+  font-size:.8rem;font-weight:700;color:#9db8b5;line-height:1.8;
+}
+.trial-note a{color:#7fa39f;font-weight:800;text-decoration:none}
+
+/* بيت الشفاء — صفحات الموقع الداخلية */
+
+.page-body .page-head{text-align:center;padding:6px 0 18px}
+.page-body .ph-logo{width:64px;height:auto;margin:0 auto 6px;filter:drop-shadow(0 8px 18px rgba(5,60,58,.18))}
+.page-body .ph-title{margin:0;font-size:clamp(1.7rem,7.4vw,2.3rem);line-height:1.3;font-weight:900;color:var(--teal-800)}
+.page-body .ph-sub{margin:6px 0 0;font-weight:700;color:#4a7d79;font-size:1rem;line-height:1.7}
+
+/* كروت المحتوى */
+.pcards{display:grid;gap:14px;margin-bottom:28px}
+.pcard{background:var(--white);border:1px solid #dcefeb;border-radius:var(--radius);padding:18px 20px;box-shadow:0 10px 24px rgba(9,80,76,.07)}
+.pcard-t{margin:0 0 8px;font-size:1.08rem;font-weight:900;color:var(--teal-800)}
+.pcard-p{margin:0;font-weight:600;font-size:.98rem;line-height:1.95;color:#255b58}
+.pcard-p strong{color:var(--teal-800)}
+.pcard-p a{color:var(--teal-700);font-weight:900}
+.pcard-n{margin:12px 0 0;font-size:.82rem;font-weight:700;color:#7d9c99}
+.steps{margin:10px 0 0;padding-inline-start:20px;font-weight:600;line-height:2;color:#255b58}
+.steps a{color:var(--teal-700);font-weight:900}
+
+/* الأسئلة الشائعة */
+.faq-list{display:grid;gap:10px;margin-bottom:24px}
+.faq{background:var(--white);border:1px solid #dcefeb;border-radius:16px;padding:2px 16px;box-shadow:0 8px 20px rgba(9,80,76,.06)}
+.faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:900;color:var(--teal-800);font-size:1rem;display:flex;gap:10px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';margin-inline-start:auto;font-size:1.35rem;color:var(--teal-500);font-weight:900;line-height:1}
+.faq[open] summary::after{content:'–'}
+.faq-a{padding:0 0 14px;border-top:1px solid #eef7f5}
+.faq-a p{margin:12px 0 0;font-weight:600;line-height:1.95;color:#255b58}
+.faq-a a{color:var(--teal-700);font-weight:900}
+.faq-more{text-align:center;font-weight:700;color:#4a7d79;margin:0 0 4px}
+.faq-more a{color:var(--teal-700);font-weight:900}
+
+/* عن الدكتور */
+.about-wrap{display:grid;gap:18px;margin-bottom:26px}
+.about-photo{background:linear-gradient(160deg,#0e8f85,#054a48);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.about-photo img{display:block;width:100%;height:auto}
+.facts{margin:0;display:grid;gap:10px}
+.fact{background:var(--white);border:1px solid #dcefeb;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fact dt{font-weight:900;color:var(--teal-800);font-size:.92rem;min-width:92px}
+.fact dd{margin:0;font-weight:700;color:#255b58;font-size:.96rem}
+.fact dd a{color:var(--teal-700)}
+.about-note{margin:14px 0 0;font-size:.82rem;font-weight:600;color:#7d9c99;line-height:1.75}
+
+/* النقطة اللي مستنية معلومة */
+.ph-dot{color:var(--yellow-deep);font-size:.85em;vertical-align:middle;letter-spacing:.12em;cursor:help}
+
+.bring-note{background:#fff9e6;border:1px solid #f0e0ae;border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.bring-note p{margin:0;font-weight:700;color:#8a6a2a;font-size:.95rem}
+
+/* الفوتر */
+.foot-hours{margin:10px 0 0}
+.open-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.82rem;color:#dff2ef}
+.open-badge::before{content:'';width:8px;height:8px;border-radius:50%;background:#9fd8cf;flex:0 0 8px}
+.open-badge.is-open{background:rgba(37,211,102,.16);border-color:rgba(37,211,102,.42);color:#bdf5d2}
+.open-badge.is-open::before{background:#25d366;box-shadow:0 0 0 3px rgba(37,211,102,.22)}
+.foot-share{margin:14px 0 0}
+.foot-share-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#dff2ef;text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:800;font-size:.85rem}
+.foot-share-btn svg{width:16px;height:16px;stroke:currentColor}
+.foot-share-btn:active{background:rgba(255,255,255,.18)}
+.navrow{display:flex;flex-wrap:wrap;gap:9px 14px;justify-content:center;margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.12)}
+.navrow a{color:#c7e7e2;text-decoration:none;font-weight:700;font-size:.85rem}
+.navrow a:active{color:var(--yellow)}
+.nav-en{color:var(--yellow)!important}
+
+/* الخريطة */
+.map-card{background:var(--white);border:1px solid #dcefeb;border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 24px rgba(9,80,76,.07)}
+.map-card .addr-card{border:0;box-shadow:none;border-radius:0;background:transparent}
+.map-btn{display:block;width:100%;border:0;background:linear-gradient(150deg,#0e8f85,#075f5b);color:#fff;font-family:inherit;font-weight:900;font-size:.95rem;padding:13px;cursor:pointer;text-align:center}
+.map-frame{position:relative;width:100%;height:250px;background:#e9f4f2}
+.map-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.map-note{margin:10px 0 0;font-size:.8rem;font-weight:700;color:#7d9c99;text-align:center}
+.map-note a{color:var(--teal-700)}
+
+/* أقرب المواعيد في صفحة الحجز */
+.quick{margin:0 0 18px;background:linear-gradient(150deg,#0e8f85,#075f5b);border-radius:var(--radius);padding:16px 18px;color:#fff;box-shadow:var(--shadow)}
+.quick-t{margin:0 0 10px;font-weight:900;font-size:1rem;display:flex;align-items:center;gap:8px}
+.quick-t svg{width:20px;height:20px;fill:var(--yellow)}
+.quick-chips{display:flex;gap:10px;flex-wrap:wrap}
+.quick-chip{flex:1;min-width:88px;border:0;font-family:inherit;font-weight:900;font-size:1rem;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.25)}
+.quick-chip:active{transform:scale(.97)}
+.quick-chip.is-on{background:var(--yellow);color:#3a2f00;border-color:var(--yellow)}
+.quick-n{margin:10px 0 0;font-size:.78rem;font-weight:700;color:#cdeee8;line-height:1.6}
+.quick-none{margin:0;font-size:.9rem;font-weight:800;color:#ffe9a3}
+
+/* فورم الإلغاء والسؤال */
+select{width:100%;font-family:inherit;font-weight:700;font-size:1rem;color:var(--ink);background:#fff;border:1.5px solid #cfe8e3;border-radius:14px;padding:12px 14px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%230d7a74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;background-size:20px}
+.form-note{margin:14px 0;font-size:.85rem;font-weight:700;color:#6d908d;line-height:1.7}
+.form-warn{background:#fff9e6;border:1px solid #f0e0ae;border-radius:12px;padding:10px 12px;color:#8a6a2a}
+.en-back{margin:16px 0 0;text-align:center;font-weight:700}
+.en-back a{color:var(--teal-700);font-weight:900}
+
+@media (min-width:760px){
+  .pcards{grid-template-columns:1fr 1fr}
+  .about-wrap{grid-template-columns:300px 1fr;align-items:start}
+  .quick-chips{flex-wrap:nowrap}
+}
+
+/* لينكات وأزرار إضافية */
+.more-link{text-align:center;margin:12px 0 0}
+.more-link a{color:var(--teal-700);font-weight:900;text-decoration:none;font-size:.92rem}
+.btn-share{background:var(--teal-800);color:#fff}
+.book-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 0}
+.book-link{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #dcefeb;color:var(--teal-800);text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:800;font-size:.86rem;box-shadow:0 8px 18px rgba(9,80,76,.06)}
+.book-link:active{transform:scale(.98)}
+
+/* محاذاة النص في الكروت تبدأ من اليمين */
+.pcard,.pcard-t,.pcard-p,.pcard-n,.steps,.facts,.fact,.about-note,
+.faq,.faq-a p,.bring-note p,.form-note,.pcard-p strong{text-align:start}
+
+/* زرار الحجز لونه أصفر بنص غامق زي الرئيسية */
+.btn-book{background:var(--yellow);color:#3a2f00}
+
+/* عدد الحجوزات وآراء الناس */
+.proof-card{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(150deg,#0e8f85,#075f5b);color:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.proof-num{font-size:2.2rem;font-weight:900;line-height:1.1;color:var(--yellow)}
+.proof-lbl{font-size:.9rem;font-weight:800;color:#d6f2ec}
+.review-list{display:grid;gap:12px}
+.review{background:var(--white);border:1px solid #dcefeb;border-radius:16px;padding:14px 16px;box-shadow:0 8px 20px rgba(9,80,76,.06);text-align:start}
+.review-txt{margin:0;font-weight:700;line-height:1.9;color:#255b58}
+.review-by{margin:8px 0 0;font-size:.82rem;font-weight:800;color:#7d9c99}
+.rate-link{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;border:1px solid #dcefeb;border-radius:999px;padding:13px 16px;font-weight:900;font-size:.95rem;color:var(--teal-800);text-decoration:none;box-shadow:0 10px 22px rgba(9,80,76,.07)}
+.rate-link svg{width:20px;height:20px;stroke:var(--yellow-deep)}
+.rate-link:active{transform:scale(.99)}
+
+/* ============================================================
+   موبايل: طريقة العرض على شاشة ضيقة (أقل من ٥٦٠ بكسل)
+   نفس الستايل، بس مسافات وأحجام أوضح على التليفون
+   ============================================================ */
+@media (max-width:560px){
+  .wrap{padding-inline:14px}
+  .topbar-in{padding-block:7px}
+
+  /* الهيرو */
+  .hero{padding-top:12px}
+  h1{margin:2px 0 8px;font-size:clamp(2.1rem,9.6vw,2.6rem);line-height:1.12}
+  .eyebrow{margin-bottom:2px}
+  .hero-photo{margin-top:8px}
+  .hero-photo img{width:min(74vw,290px)}
+  .badge{font-size:.95rem;padding:6px 18px}
+  .hero-line{font-size:.95rem}
+  .cta{gap:8px;margin-top:14px}
+  .cta .btn{min-width:0;padding:11px 16px;font-size:.95rem}
+  .cta .btn svg{width:17px;height:17px}
+
+  /* الأقسام */
+  .panel{padding:20px 0 26px}
+  .block{margin-bottom:20px}
+  .h2{font-size:1.25rem;margin-bottom:12px}
+
+  /* كارت الطوارئ وكارت الحجز */
+  .urgent{padding:14px 14px}
+  .urgent-title{font-size:1.05rem}
+  .urgent-line{font-size:.9rem}
+  .urgent-list{font-size:.92rem;gap:4px}
+  .book-card{padding:14px}
+
+  /* الخدمات */
+  .services{gap:8px}
+  .services li{padding:10px 12px;font-size:.95rem;gap:10px;border-radius:16px}
+  .ico{width:32px;height:32px;flex:0 0 32px}
+  .ico svg{width:18px;height:18px}
+
+  /* الكروت */
+  .hours-card{padding:13px 14px;gap:10px}
+  .hours-card p{font-size:1rem}
+  .clock{width:38px;height:38px;flex:0 0 38px}
+  .addr-card{padding:13px 14px;gap:10px}
+  .addr-card p{font-size:.98rem;line-height:1.75}
+  .pin{width:34px;height:34px;flex:0 0 34px}
+  .map-frame{height:190px}
+  .map-note{font-size:.76rem}
+  .contact-block{padding:18px 14px 20px}
+  .phone-big{font-size:1.65rem}
+
+  /* الشريط الثابت تحت */
+  .dock{gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .dock-btn{padding:11px 8px;font-size:.95rem;border-radius:12px}
+  .dock-btn svg{width:18px;height:18px}
+  .foot{padding:24px 0 calc(26px + 76px + env(safe-area-inset-bottom))}
+  .navrow{gap:8px 12px;margin-top:12px;padding-top:12px}
+  .navrow a{font-size:.82rem}
+
+  /* صفحات المحتوى */
+  .page-body .page-head{padding:2px 0 14px}
+  .page-body .ph-title{font-size:clamp(1.55rem,7vw,2rem)}
+  .page-body .ph-sub{font-size:.92rem}
+  .pcards{gap:10px;margin-bottom:20px}
+  .pcard{padding:14px 15px;border-radius:18px}
+  .pcard-t{font-size:1.02rem;margin-bottom:6px}
+  .pcard-p{font-size:.95rem;line-height:1.85}
+  .pcard-n{font-size:.78rem;margin-top:8px}
+  .steps{padding-inline-start:18px;line-height:1.85;font-size:.95rem}
+  .faq-list{gap:8px;margin-bottom:18px}
+  .faq{padding:0 14px;border-radius:14px}
+  .faq summary{padding:12px 0;font-size:.95rem}
+  .faq-a p{font-size:.95rem;line-height:1.85;margin-top:10px}
+
+  /* صفحة الحجز */
+  .quick{padding:13px 14px;margin-bottom:14px}
+  .quick-t{font-size:.95rem;margin-bottom:8px}
+  .quick-chip{padding:10px 6px;font-size:.95rem;border-radius:12px}
+  .quick-n{font-size:.75rem}
+  .book-links{margin-top:12px;gap:8px}
+  .book-link{padding:8px 12px;font-size:.82rem}
+  .bookpage{padding:14px 0 26px}
+  .fcard{padding:14px;border-radius:18px}
+  .fcard-head h2{font-size:1rem}
+  .field input,.field textarea{padding:11px 12px;font-size:.98rem}
+  .submit{padding:14px;font-size:1.02rem}
+  .dates{gap:8px}
+  .date-chip{padding:6px 11px}
+  .slots{grid-template-columns:repeat(4,1fr);gap:6px}
+  .slot{padding:10px 4px;font-size:.92rem}
+  .form-note{font-size:.82rem;margin:12px 0}
+}
+
+/* ---------- إعادة التحميل: الهيرو بيترسم من أول فريم ----------
+   مفيش opacity:0 ولا انتظار سكربت. الحركة تحسين فوق محتوى ظاهر. */
+.hero-photo img{filter:drop-shadow(0 16px 22px rgba(0,0,0,.2))}
+/* شريط العرض فوق الموقع */
+.promo{
+  background:linear-gradient(90deg,#043f3d,#0a5f5c 60%,#043f3d);
+  color:var(--yellow);
+  text-align:center;font-weight:900;font-size:.86rem;
+  padding:7px 12px;letter-spacing:.2px;
+  border-bottom:1px solid rgba(255,210,0,.18);
+}
+.promo span{display:inline-block}
+@media (max-width:560px){
+  .promo{font-size:.8rem;padding:6px 10px}
+}
+
+/* صورة الدكتور تظهر لوحدها لما تجهز — مش بتوقف أي حاجة */
+.hero-photo img{transition:opacity .35s ease}
+.hero-photo img.img-pending{opacity:0}
+
+/* الهيرو ظاهر من أول فريم — مفيش opacity:0 ولا انتظار سكربت.
+   (القواعد دي بتلغي إخفاء v8 اللي كان بيستنى الـ JS) */
+.js .eyebrow,.js h1,.js .hero-photo,.js .hero-side{
+  opacity:1!important;transform:none!important;
+}
+
+</style>
 <script>
 document.documentElement.className += ' js';
-/* أول فريم حقيقي — بنقيس منه مش من تحميل السكربت */
-window.__fp = 0;
-(function(){var r=window.requestAnimationFrame||function(f){return setTimeout(f,16)};r(function(){window.__fp=performance.now();});})();
-setTimeout(function(){
-  var i = document.getElementById('intro');
-  if (i && !i.classList.contains('done')) {
-    i.classList.add('done');
-    document.documentElement.classList.remove('intro-running');
-    document.documentElement.classList.add('revealed');
-    document.body.style.overflow = '';
-    setTimeout(function(){ if (i.parentNode) i.parentNode.removeChild(i); }, 420);
-  }
-}, 3200);
 </script>
 <script type="application/ld+json">
 {
@@ -116,14 +1216,6 @@ setTimeout(function(){
 <div class="promo"><span data-offer>خصم ١٠٪ لكل عميل جديد</span></div>
 
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
-
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-logo">
-    <svg class="logo-layers" viewBox="0 0 320 308" width="320" height="308" role="img" aria-label="بيت الشفاء">
-      <g class="ly ly-hands" fill="#fff"><path d="M217.4 206.0 L219.8 204.9 L223.2 201.1 L224.8 200.9 L226.2 199.1 L227.8 198.9 L229.2 197.1 L230.8 196.9 L234.2 194.1 L235.8 193.9 L241.2 188.1 L242.8 187.9 L243.2 187.1 L248.8 186.1 L251.9 189.2 L252.1 190.8 L253.9 192.2 L255.0 198.6 L253.1 200.2 L251.9 203.8 L235.8 219.9 L234.2 220.1 L232.8 221.9 L225.2 225.1 L221.8 227.9 L217.2 229.1 L215.1 231.2 L214.9 232.8 L214.0 233.4 L214.0 237.6 L214.9 238.2 L215.1 240.8 L216.4 242.0 L220.6 242.0 L225.2 239.1 L226.8 238.9 L227.2 238.1 L233.8 236.9 L236.2 234.1 L237.9 233.8 L238.2 232.1 L239.8 231.9 L242.2 229.1 L243.8 228.9 L245.2 227.1 L246.8 226.9 L248.2 225.1 L249.8 224.9 L254.2 220.1 L257.8 218.9 L260.2 216.1 L261.9 215.8 L262.1 214.2 L265.9 210.8 L267.1 207.2 L268.9 205.8 L269.1 203.2 L275.9 197.8 L276.0 195.4 L277.9 192.8 L278.1 191.2 L279.9 189.8 L281.1 186.2 L282.9 184.8 L283.1 182.2 L284.9 180.8 L286.1 177.2 L287.9 175.8 L288.1 174.2 L290.2 172.1 L291.8 171.9 L293.2 170.1 L294.8 169.9 L295.4 169.0 L299.6 169.0 L300.2 169.9 L301.8 170.1 L302.1 171.8 L304.9 174.2 L305.0 182.6 L304.1 183.2 L302.9 188.8 L301.1 191.2 L301.0 194.6 L299.1 197.2 L299.0 199.6 L298.1 200.2 L298.0 202.6 L297.1 203.2 L294.9 211.8 L291.1 216.2 L290.9 217.8 L289.0 220.4 L289.0 223.6 L288.1 224.2 L287.9 225.8 L282.1 231.2 L280.9 235.8 L271.1 245.2 L270.9 246.8 L261.8 255.9 L260.2 256.1 L251.8 264.9 L250.2 265.1 L247.8 267.9 L244.2 269.1 L238.8 273.9 L234.2 275.1 L228.8 279.9 L227.2 280.1 L224.6 282.0 L222.2 282.1 L221.6 283.0 L215.2 284.1 L212.8 286.9 L210.4 287.0 L209.8 287.9 L207.4 288.0 L206.8 288.9 L204.4 289.0 L203.8 289.9 L201.4 290.0 L200.8 290.9 L198.4 291.0 L197.6 292.0 L190.4 293.0 L189.8 293.9 L185.2 295.1 L184.8 295.9 L177.4 297.0 L176.6 298.0 L173.4 298.0 L172.6 297.0 L167.4 297.0 L166.8 296.1 L165.2 295.9 L163.0 292.6 L163.0 269.4 L164.0 268.6 L164.0 263.4 L165.0 262.6 L165.1 258.2 L167.0 255.6 L168.0 248.4 L168.9 247.8 L169.1 246.2 L170.9 244.8 L173.1 239.2 L175.9 236.8 L177.1 233.2 L188.2 223.1 L191.8 221.9 L195.2 218.1 L196.8 217.9 L198.2 216.1 L203.8 213.9 L208.2 210.1 L213.8 207.9 L215.2 206.1ZM147.6 297.0 L145.4 297.0 L144.6 298.0 L134.4 297.0 L133.8 296.1 L127.4 295.0 L126.8 294.1 L124.2 293.9 L121.8 292.1 L119.4 292.0 L118.8 291.1 L116.4 291.0 L115.8 290.1 L113.4 290.0 L112.6 289.0 L106.2 288.9 L99.8 284.1 L91.2 281.9 L89.8 280.1 L88.1 279.8 L87.9 278.2 L85.8 276.1 L81.2 274.9 L80.8 274.1 L77.2 272.9 L74.8 270.1 L69.2 267.9 L65.1 263.8 L64.9 262.2 L62.8 260.1 L61.2 259.9 L59.8 258.1 L58.2 257.9 L48.1 247.8 L47.9 246.2 L45.1 243.8 L44.9 242.2 L39.1 236.8 L36.9 231.2 L34.8 229.1 L31.2 227.9 L29.1 224.8 L29.0 222.4 L28.0 221.6 L27.9 217.2 L27.1 216.8 L26.9 215.2 L24.1 212.8 L23.9 211.2 L22.1 208.8 L20.9 202.2 L18.1 198.8 L17.0 192.4 L16.0 191.6 L16.0 186.4 L15.1 185.8 L15.0 182.4 L14.0 181.6 L14.0 172.4 L15.9 170.8 L16.1 169.2 L17.4 168.0 L24.6 168.0 L27.2 169.9 L28.8 170.1 L31.9 173.2 L32.1 174.8 L34.9 177.2 L35.0 179.6 L35.9 180.2 L36.0 182.6 L36.9 183.2 L37.0 185.6 L38.9 188.2 L39.1 189.8 L41.9 192.2 L44.1 197.8 L46.9 200.2 L47.1 201.8 L49.9 204.2 L50.1 205.8 L53.9 209.2 L54.1 210.8 L68.2 224.9 L69.8 225.1 L73.2 227.9 L74.8 228.1 L77.2 230.9 L78.8 231.1 L83.2 235.9 L84.8 236.1 L85.2 236.9 L91.6 238.0 L92.2 238.9 L94.6 239.0 L95.4 240.0 L100.6 240.0 L101.9 238.8 L103.0 233.4 L99.8 229.1 L97.4 229.0 L94.8 227.1 L93.2 226.9 L88.8 223.1 L87.2 222.9 L86.8 222.1 L83.2 220.9 L81.8 219.1 L80.2 218.9 L77.1 215.8 L76.9 214.2 L72.1 209.8 L71.9 208.2 L70.2 207.9 L66.1 203.8 L65.9 202.2 L64.0 199.6 L64.0 196.4 L64.9 195.8 L65.0 192.4 L65.9 191.8 L66.1 190.2 L68.2 188.1 L74.6 188.0 L79.2 190.9 L80.8 191.1 L81.2 191.9 L82.8 192.1 L85.2 194.9 L86.8 195.1 L91.2 199.9 L94.8 201.1 L97.2 203.9 L104.8 207.1 L106.2 208.9 L111.8 211.1 L115.2 213.9 L117.8 214.1 L119.2 215.9 L120.8 216.1 L122.2 217.9 L123.8 218.1 L128.2 221.9 L129.8 222.1 L140.9 233.2 L141.1 235.8 L144.9 239.2 L145.1 241.8 L149.9 249.2 L150.0 252.6 L150.9 253.2 L152.0 259.6 L153.0 260.4 L153.0 263.6 L154.0 264.4 L154.0 272.6 L155.0 273.4 L154.0 287.6 L155.0 288.4 L155.0 291.6 L154.1 292.2 L152.8 295.9Z"/></g><g class="ly ly-arc" fill="#fff"><path d="M225.6 40.0 L222.8 38.1 L217.2 36.9 L212.8 34.1 L209.2 33.9 L208.8 33.1 L205.2 31.9 L202.8 30.1 L200.4 30.0 L199.6 29.0 L193.4 29.0 L192.6 28.0 L189.4 28.0 L188.8 27.1 L184.2 25.9 L183.6 25.0 L175.4 25.0 L174.6 24.0 L147.4 24.0 L146.6 25.0 L133.4 26.0 L132.8 26.9 L130.4 27.0 L129.6 28.0 L125.4 28.0 L124.8 28.9 L122.4 29.0 L121.6 30.0 L118.4 30.0 L117.8 30.9 L115.4 31.0 L114.8 31.9 L112.2 32.1 L111.6 33.0 L105.2 34.1 L100.8 37.9 L97.4 38.0 L94.8 39.9 L93.2 40.1 L88.8 43.9 L87.2 44.1 L83.8 46.9 L80.2 48.1 L75.8 52.9 L74.2 53.1 L72.8 54.9 L70.2 55.1 L52.1 73.2 L51.9 74.8 L50.1 76.2 L49.9 77.8 L47.1 80.2 L46.9 81.8 L45.1 83.2 L43.9 86.8 L39.1 92.2 L38.9 94.8 L38.1 95.2 L36.9 98.8 L35.1 100.2 L34.9 101.8 L32.1 106.2 L31.9 108.8 L30.1 111.2 L30.0 113.6 L29.1 114.2 L29.0 116.6 L28.0 117.4 L28.0 121.6 L27.1 122.2 L26.0 129.6 L25.0 130.4 L25.0 136.6 L24.0 137.4 L24.0 152.6 L23.0 153.4 L23.0 158.6 L22.1 159.2 L21.9 161.8 L20.2 162.1 L19.6 163.0 L13.4 163.0 L11.1 160.8 L11.0 156.4 L10.0 155.6 L10.0 146.4 L11.0 145.6 L11.0 128.4 L14.9 124.8 L15.0 121.4 L16.0 120.6 L16.0 115.4 L16.9 114.8 L18.1 110.2 L18.9 109.8 L19.1 107.2 L19.9 106.8 L20.1 105.2 L20.9 104.8 L21.1 103.2 L23.9 98.8 L24.0 94.4 L24.9 93.8 L25.1 91.2 L28.9 87.8 L30.1 83.2 L36.9 75.8 L37.1 74.2 L38.9 72.8 L39.1 71.2 L39.9 70.8 L41.1 67.2 L42.9 65.8 L43.1 64.2 L46.2 61.1 L47.8 60.9 L56.2 51.1 L57.8 50.9 L65.2 43.1 L66.8 42.9 L68.2 41.1 L69.8 40.9 L73.2 38.1 L74.8 37.9 L78.2 34.1 L79.8 33.9 L81.2 32.1 L83.8 31.9 L84.2 31.1 L93.8 26.9 L95.2 25.1 L97.6 25.0 L100.2 23.1 L102.8 22.9 L104.2 21.1 L110.8 19.9 L111.2 19.1 L115.8 17.9 L118.2 16.1 L120.6 16.0 L121.4 15.0 L138.6 14.0 L141.2 12.1 L146.6 12.0 L147.4 11.0 L174.6 11.0 L175.4 12.0 L183.6 13.0 L184.4 14.0 L200.6 15.0 L205.2 17.9 L206.8 18.1 L207.2 18.9 L213.8 20.1 L217.2 22.9 L220.6 23.0 L221.2 23.9 L223.8 24.1 L226.2 25.9 L228.6 26.0 L231.2 27.9 L232.8 28.1 L234.2 29.9 L235.8 30.1 L238.2 32.9 L239.8 33.1 L244.2 36.9 L249.8 38.1 L252.9 41.2 L253.1 42.8 L254.2 43.9 L255.8 44.1 L258.9 47.2 L259.1 48.8 L261.2 50.9 L262.8 51.1 L275.9 64.2 L276.1 65.8 L278.9 68.2 L279.1 69.8 L281.9 72.2 L282.1 73.8 L286.9 78.2 L287.1 79.8 L289.0 82.4 L289.1 85.8 L289.9 86.2 L290.1 87.8 L293.9 91.2 L295.1 95.8 L295.9 96.2 L296.1 97.8 L296.9 98.2 L297.1 99.8 L299.9 104.2 L300.1 106.8 L303.0 111.4 L303.0 114.6 L303.9 115.2 L304.0 118.6 L305.0 119.4 L305.0 125.6 L305.9 126.2 L306.0 128.6 L307.0 129.4 L307.0 136.6 L307.9 137.2 L308.0 141.6 L309.0 142.4 L309.0 156.6 L308.0 157.4 L307.9 160.8 L305.8 162.9 L301.2 162.9 L300.8 162.1 L299.2 161.9 L298.9 160.2 L298.1 159.8 L297.0 149.4 L296.0 148.6 L295.0 130.4 L294.1 129.8 L293.9 127.2 L293.0 126.6 L293.0 122.4 L292.1 121.8 L290.9 117.2 L290.1 116.8 L290.0 113.4 L288.1 110.8 L286.9 106.2 L286.1 105.8 L285.9 103.2 L283.1 100.8 L283.0 98.4 L281.1 95.8 L279.9 91.2 L279.1 90.8 L278.9 88.2 L274.1 83.8 L273.9 82.2 L272.1 80.8 L271.9 79.2 L270.1 77.8 L269.9 76.2 L265.1 71.8 L264.9 70.2 L263.2 69.9 L259.1 65.8 L258.9 64.2 L256.8 62.1 L255.2 61.9 L250.8 57.1 L249.2 56.9 L242.8 50.1 L241.2 49.9 L236.8 46.1 L227.2 41.9Z"/></g><g class="ly ly-house" fill="#fff"><path d="M143.0 159.4 L142.6 160.0 L137.4 160.0 L136.8 159.1 L134.2 158.9 L132.1 156.8 L131.9 155.2 L131.0 154.6 L131.0 149.4 L132.0 148.6 L132.1 140.2 L136.4 137.0 L150.8 137.1 L152.9 139.2 L153.0 142.6 L154.0 143.4 L153.9 144.8 L153.0 145.4 L153.1 146.8 L154.0 147.4 L153.9 155.8 L149.6 159.0ZM97.0 138.4 L95.8 139.9 L94.2 140.1 L90.8 142.9 L89.2 143.1 L87.8 144.9 L86.2 145.1 L78.8 151.9 L73.2 154.1 L69.8 157.9 L68.2 158.1 L65.8 159.9 L61.2 159.9 L57.1 155.8 L57.0 148.4 L60.2 145.1 L65.8 142.9 L72.2 137.1 L73.8 136.9 L75.2 135.1 L76.8 134.9 L80.2 131.1 L81.8 130.9 L83.2 129.1 L84.8 128.9 L87.2 126.1 L90.8 124.9 L97.2 118.1 L102.8 115.9 L111.2 108.1 L114.8 106.9 L118.2 103.1 L119.8 102.9 L123.2 100.1 L124.8 99.9 L131.2 93.1 L138.8 89.9 L143.2 85.1 L146.8 83.9 L150.2 80.1 L151.8 79.9 L154.2 78.1 L161.6 78.0 L162.2 78.9 L163.8 79.1 L170.2 85.9 L180.8 90.1 L184.2 94.9 L187.8 96.1 L193.2 100.9 L194.8 101.1 L195.4 102.0 L198.8 101.9 L201.2 99.1 L202.8 98.9 L203.9 97.8 L203.9 96.2 L202.8 95.1 L201.2 94.9 L198.8 92.1 L197.2 91.9 L191.8 86.1 L188.2 84.9 L184.1 80.8 L183.9 79.2 L182.1 77.8 L181.9 76.2 L179.1 73.8 L178.9 72.2 L178.0 71.6 L178.1 59.2 L178.9 58.8 L179.1 57.2 L185.2 51.1 L187.6 51.0 L188.2 50.1 L190.6 50.0 L191.4 49.0 L201.8 51.1 L205.4 54.0 L208.8 53.9 L210.2 52.1 L211.8 51.9 L213.2 50.1 L214.8 49.9 L215.4 49.0 L223.6 49.0 L224.2 49.9 L229.8 51.1 L231.2 52.9 L232.8 53.1 L233.9 54.2 L237.0 66.6 L236.0 67.4 L236.0 71.6 L234.1 74.2 L233.9 76.8 L225.8 84.9 L224.2 85.1 L222.8 86.9 L221.2 87.1 L219.8 88.9 L218.2 89.1 L215.1 92.2 L214.9 93.8 L212.1 96.2 L212.1 97.8 L215.0 100.4 L215.0 104.6 L216.0 105.4 L216.0 112.6 L216.9 113.2 L217.1 115.8 L221.9 120.2 L222.1 121.8 L225.2 124.9 L228.8 126.1 L232.2 129.9 L235.8 131.1 L239.2 134.9 L242.8 136.1 L244.2 137.9 L245.8 138.1 L249.2 141.9 L250.8 142.1 L252.2 143.9 L253.8 144.1 L255.2 145.9 L256.8 146.1 L259.0 149.4 L259.0 155.6 L255.8 160.9 L249.4 161.0 L248.8 160.1 L247.2 159.9 L242.8 155.1 L241.2 154.9 L239.8 153.1 L238.2 152.9 L236.8 151.1 L235.2 150.9 L233.8 149.1 L232.2 148.9 L227.8 144.1 L223.2 142.9 L218.8 138.1 L213.2 135.9 L211.8 134.1 L210.2 133.9 L208.8 132.1 L207.2 131.9 L203.8 128.1 L198.2 125.9 L188.8 117.1 L184.2 115.9 L175.8 108.1 L174.2 107.9 L172.8 106.1 L169.2 104.9 L165.8 100.1 L164.2 99.9 L161.6 98.0 L158.2 97.9 L157.6 97.0 L154.4 97.0 L151.8 98.9 L150.2 99.1 L147.8 101.9 L146.2 102.1 L141.8 106.9 L140.2 107.1 L136.8 109.9 L135.2 110.1 L132.8 112.9 L131.2 113.1 L126.8 117.9 L125.2 118.1 L122.8 120.9 L120.2 121.1 L118.8 122.9 L117.2 123.1 L113.8 126.9 L112.2 127.1 L110.8 128.9 L106.2 130.1 L101.8 135.9 L98.2 137.1ZM171.4 136.0 L172.4 137.0 L175.8 137.1 L176.4 138.0 L180.8 138.1 L181.2 138.9 L182.8 139.1 L185.9 143.2 L186.0 150.6 L185.1 151.2 L183.9 156.8 L179.8 159.9 L175.4 160.0 L174.6 159.0 L165.4 159.0 L162.1 154.8 L162.1 153.2 L163.0 152.6 L163.0 141.4 L163.9 140.8 L164.1 138.2 L166.4 136.0ZM223.4 84.0 L230.9 76.8 L231.1 73.2 L233.0 72.6 L233.0 57.4 L229.8 54.1 L226.2 53.9 L225.6 52.0 L215.4 52.0 L210.8 56.9 L204.4 57.0 L199.6 52.0 L187.4 52.0 L182.1 57.2 L181.9 60.8 L180.2 61.1 L179.9 62.8 L179.0 63.4 L180.0 64.4 L179.1 66.8 L182.0 69.4 L182.1 74.8 L192.2 84.9 L195.8 85.1 L196.1 86.8 L197.8 87.1 L198.1 88.8 L199.8 89.1 L202.9 92.2 L203.2 93.9 L211.8 93.9 L212.1 92.2 L213.8 91.9 L214.9 90.8 L215.1 89.2 L216.8 88.9 L217.1 87.2 L218.9 86.8 L219.2 85.1 L222.6 85.0ZM154.0 172.4 L154.0 182.6 L153.0 183.4 L153.0 189.6 L151.8 190.9 L148.4 191.0 L147.6 190.0 L137.4 190.0 L136.8 189.1 L134.2 188.9 L131.1 185.8 L131.0 181.4 L132.0 180.6 L132.0 170.4 L134.2 168.1 L136.6 168.0 L137.4 167.0 L145.6 167.0 L146.4 168.0 L150.6 168.0 L151.2 168.9 L152.9 169.2ZM164.0 187.6 L163.0 186.6 L163.0 170.4 L163.9 169.8 L164.2 168.1 L165.8 167.9 L166.4 167.0 L180.6 167.0 L182.2 168.9 L183.9 169.2 L184.1 170.8 L185.0 171.4 L185.0 182.6 L186.0 183.6 L185.1 184.2 L184.9 186.8 L182.8 188.9 L180.4 189.0 L179.6 190.0 L171.4 190.0 L170.6 191.0 L165.4 191.0 L164.1 189.8Z"/></g><g class="ly ly-heart" fill="#e1202c"><path d="M183.6 75.0 L182.0 73.6 L181.9 68.2 L180.0 67.6 L180.0 62.4 L181.9 60.8 L182.1 58.2 L188.2 52.1 L198.6 52.0 L203.2 56.9 L211.6 57.0 L216.2 52.1 L224.6 52.0 L227.2 54.9 L229.8 55.1 L232.9 58.2 L233.0 71.6 L230.1 74.2 L230.9 75.8 L222.8 83.9 L220.2 84.1 L210.8 93.9 L204.2 93.9 L194.8 84.1 L192.2 83.9Z"/></g>
-    </svg>
-  </div>
-</div>
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -377,10 +1469,9 @@ setTimeout(function(){
   </a>
 </div>
 
-<script src="assets/js/intro.js?v=20261219074940" defer></script>
-<script src="assets/js/motion.js?v=20261219074940" defer></script>
-<script src="assets/js/api-config.js?v=20261219074940" defer></script>
-<script src="assets/js/site.js?v=20261219074940" defer></script>
+<script src="assets/js/motion.js?v=20261219075720" defer></script>
+<script src="assets/js/api-config.js?v=20261219075720" defer></script>
+<script src="assets/js/site.js?v=20261219075720" defer></script>
 
 </body>
 </html>
