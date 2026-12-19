@@ -57,7 +57,7 @@ img{max-width:100%;height:auto;display:block}
   position:fixed;inset:0;z-index:200;
   background:var(--hero-bg);
   display:grid;place-items:center;
-  transition:opacity .38s ease;
+  transition:opacity .26s ease;
 }
 .intro.done{opacity:0;pointer-events:none}
 .js .intro.done{display:grid}
@@ -201,17 +201,25 @@ h1{
   width:min(92vw,430px);height:auto;
 }
 
-/* ---------- hero entrance ---------- */
-.js .hero-anim{transition:opacity .3s ease, transform .45s cubic-bezier(.22,.75,.2,1)}
+/* ---------- hero entrance (دخول متتابع: الاسم ← الشارة ← السطر ← الأزرار ← الصورة) ---------- */
+.js .hero-anim,
+.js .hero-side .badge,
+.js .hero-side .hero-line,
+.js .hero-side .cta{transition:opacity .55s cubic-bezier(.15,.85,.25,1), transform .75s cubic-bezier(.15,.85,.25,1)}
 .js .eyebrow{opacity:0;transform:translateY(-16px)}
 .js h1{opacity:0;transform:translateY(-34px)}
-.js .hero-photo{opacity:0;transform:translateY(28px) scale(.94)}
-.js .hero-side{opacity:0;transform:translateY(18px)}
+.js .hero-side{opacity:1;transform:none}
+.js .hero-side .badge{opacity:0;transform:translateY(14px)}
+.js .hero-side .hero-line{opacity:0;transform:translateY(14px)}
+.js .hero-side .cta{opacity:0;transform:translateY(16px)}
+.js .hero-photo{opacity:0;transform:translateY(30px) scale(.95);transition-duration:.6s,.95s}
 
-html.revealed .eyebrow{opacity:1;transform:none;transition-delay:.02s}
-html.revealed h1{opacity:1;transform:none;transition-delay:.06s}
-html.revealed .hero-photo{opacity:1;transform:none;transition-delay:.18s}
-html.revealed .hero-side{opacity:1;transform:none;transition-delay:.28s}
+html.revealed .eyebrow{opacity:1;transform:none}
+html.revealed h1{opacity:1;transform:none;transition-delay:.10s}
+html.revealed .hero-side .badge{opacity:1;transform:none;transition-delay:.20s}
+html.revealed .hero-side .hero-line{opacity:1;transform:none;transition-delay:.27s}
+html.revealed .hero-side .cta{opacity:1;transform:none;transition-delay:.34s}
+html.revealed .hero-photo{opacity:1;transform:none;transition-delay:.42s}
 
 /* ---------- content panel ---------- */
 .panel{padding:34px 0 40px}
@@ -380,7 +388,7 @@ html.revealed .hero-side{opacity:1;transform:none;transition-delay:.28s}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{transition:none!important;animation:none!important}
-  .js .eyebrow,.js h1,.js .hero-photo,.js .hero-side{opacity:1!important;transform:none!important}
+  .js .eyebrow,.js h1,.js .hero-photo,.js .hero-side,.js .hero-side .badge,.js .hero-side .hero-line,.js .hero-side .cta{opacity:1!important;transform:none!important}
   html.intro-running .brand-logo{opacity:1}
   .intro{display:none}
 }
