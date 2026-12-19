@@ -52,7 +52,7 @@
     var scale = target.width / box.width;
 
     var anim = wrap.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(.82)', opacity: 0, offset: 0, easing: EASE },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(.82)', opacity: 1, offset: 0, easing: EASE },
       { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.169, easing: 'linear' },
       { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.228, easing: EASE },
       { transform: 'translate(0px, 0px) rotate(360deg) scale(1)', opacity: 1, offset: 0.640, easing: 'linear' },
