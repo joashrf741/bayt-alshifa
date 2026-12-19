@@ -138,4 +138,46 @@
       waOpen(['سؤال قبل الحضور — عيادة بيت الشفاء', '', 'الاسم: ' + name, 'الموبايل: ' + phone, '', q, '', '(من صفحة اسأل قبل ما تيجي)'].join('\n'));
     });
   })();
+
+  /* ---------- ٧) عدد الحجوزات الحقيقي (من غير أرقام وهمية) ---------- */
+  (function stats() {
+    var API = window.CLINIC_API || {};
+    var box = document.getElementById('proof');
+    var numEl = document.getElementById('proofNum');
+    if (!box || !numEl) return;
+    function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+    function today() {
+      var d = new Date();
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function show(n) {
+      if (!(n > 0)) { box.hidden = true; return; }
+      numEl.textContent = ar(n);
+      box.hidden = false;
+    }
+    function load() {
+      if (API.type === 'gas' && API.url) {
+        fetch(API.url + '?action=count&date=' + today()).then(function (r) { return r.json(); })
+          .then(function (j) { show(parseInt(j && j.count, 10) || 0); }).catch(function () {});
+      } else if (API.type === 'firebase' && API.db) {
+        fetch(API.db + '/bookings/' + today() + '.json').then(function (r) { return r.json(); })
+          .then(function (v) { show(parseInt(v && v.n, 10) || 0); }).catch(function () {});
+      }
+    }
+    window.ClinicStats = {
+      bump: function () {
+        if (API.type === 'gas' && API.url) {
+          fetch(API.url + '?action=book&date=' + today()).catch(function () {});
+        } else if (API.type === 'firebase' && API.db) {
+          var u = API.db + '/bookings/' + today() + '.json';
+          fetch(u).then(function (r) { return r.json(); }).then(function (v) {
+            var n = (parseInt(v && v.n, 10) || 0) + 1;
+            return fetch(u, { method: 'PUT', body: JSON.stringify({ n: n }) });
+          }).catch(function () {});
+        }
+      }
+    };
+    load();
+  })();
+
 })();

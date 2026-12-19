@@ -474,6 +474,7 @@ var CONFIG = {
       setBusy(false);
       showDone(rec);
       sendWhatsApp(rec.message);
+      try { if (window.ClinicStats) window.ClinicStats.bump(); } catch (e) {}
     }, function () {
       state.busy = false;
       setBusy(false);

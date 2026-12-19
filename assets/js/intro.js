@@ -24,7 +24,15 @@
     cleanup();
   }
 
-  if (reduce || !intro || !wrap) { finish(); return; }
+  if (!intro || !wrap) { finish(); return; }
+
+  /* لو الجهاز طالب تقليل الحركة: منعرضش لفة وطيران، بس مقدمة قصيرة
+     (اللوجو يظهر ويستقر) وبعدها الهيرو — مش بنشيل المقدمة خالص */
+  if (reduce) {
+    reveal();
+    window.setTimeout(finish, 700);
+    return;
+  }
 
   root.classList.add('intro-running');
   document.body.style.overflow = 'hidden';
@@ -41,10 +49,15 @@
      نفس توقيت النسخة القديمة: ظهور 320 · لفة 780 · طيران 620 = 1890 مللي */
   var T = 1890;
 
+  /* شبكة أمان: مهما حصل، الستارة مش هتفضل على الشاشة.
+     (متصفح بطيء، حركة موقوفة، أو onfinish ما اتنفذش) */
+  window.setTimeout(finish, T + 1400);
+
   function start() {
     if (started || finished) return;
     started = true;
 
+    if (wrap.classList) wrap.classList.add('play');
     var box = wrap.getBoundingClientRect();
     var target = hlogo ? hlogo.getBoundingClientRect() : null;
     if (!target || !box.width || !box.height || !wrap.animate) { finish(); return; }
@@ -62,7 +75,9 @@
       { transform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(360deg) scale(' + scale + ')', opacity: 1, offset: 1 }
     ], { duration: T, fill: 'forwards' });
 
-    anim.onfinish = function () {
+    anim.addEventListener('finish', onEnd);
+    anim.onfinish = onEnd;
+    function onEnd() {
       if (finished) return;
       finished = true;
 
@@ -75,21 +90,30 @@
         window.requestAnimationFrame(function () {
           if (intro) intro.classList.add('done');
           document.body.style.overflow = '';
-          window.setTimeout(cleanup, 420);
+          /* الشريط الأخضر الغامق يعبر، وبعده الكلام يظهر */
+          root.classList.add('band');
+          window.setTimeout(function () { root.classList.add('hero-in'); }, 240);
+          /* التنضيف بعد ما الصفحة تهدى — مفيش شغل على الـ main thread وسط الحركة */
+          window.setTimeout(function () {
+            if (window.requestIdleCallback) window.requestIdleCallback(cleanup); else cleanup();
+          }, 1400);
         });
       });
-    };
+    }
   }
 
   /* الصور والفونتس جاهزة قبل ما الحركة تبدأ (بحد أقصى 200 مللي) */
   var jobs = [];
+  /* صورة الدكتور تتحمّل وتتفك قبل ما الستارة تشيل — مفيش تجميد بعد الحركة */
+  var docImg = document.querySelector('.hero-photo img');
+  if (docImg && docImg.decode) jobs.push(docImg.decode().catch(function () {}));
   var logoImg = wrap.querySelector('img');
   if (logoImg && logoImg.decode) jobs.push(logoImg.decode().catch(function () {}));
   if (document.fonts && document.fonts.ready) jobs.push(document.fonts.ready.catch(function () {}));
   var go = function () { window.setTimeout(start, 60); };
   if (jobs.length) {
     Promise.all(jobs).then(go);
-    window.setTimeout(go, 200);
+    window.setTimeout(go, 800);
   } else {
     go();
   }

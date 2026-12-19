@@ -65,8 +65,8 @@
 .map-card{background:var(--white);border:1px solid #dcefeb;border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 24px rgba(9,80,76,.07)}
 .map-card .addr-card{border:0;box-shadow:none;border-radius:0;background:transparent}
 .map-btn{display:block;width:100%;border:0;background:linear-gradient(150deg,#0e8f85,#075f5b);color:#fff;font-family:inherit;font-weight:900;font-size:.95rem;padding:13px;cursor:pointer;text-align:center}
-.map-frame{position:relative;width:100%;height:0;padding-bottom:62%}
-.map-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-frame{position:relative;width:100%;height:250px;background:#e9f4f2}
+.map-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .map-note{margin:10px 0 0;font-size:.8rem;font-weight:700;color:#7d9c99;text-align:center}
 .map-note a{color:var(--teal-700)}
 
@@ -108,3 +108,148 @@ select{width:100%;font-family:inherit;font-weight:700;font-size:1rem;color:var(-
 
 /* زرار الحجز لونه أصفر بنص غامق زي الرئيسية */
 .btn-book{background:var(--yellow);color:#3a2f00}
+
+/* عدد الحجوزات وآراء الناس */
+.proof-card{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(150deg,#0e8f85,#075f5b);color:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.proof-num{font-size:2.2rem;font-weight:900;line-height:1.1;color:var(--yellow)}
+.proof-lbl{font-size:.9rem;font-weight:800;color:#d6f2ec}
+.review-list{display:grid;gap:12px}
+.review{background:var(--white);border:1px solid #dcefeb;border-radius:16px;padding:14px 16px;box-shadow:0 8px 20px rgba(9,80,76,.06);text-align:start}
+.review-txt{margin:0;font-weight:700;line-height:1.9;color:#255b58}
+.review-by{margin:8px 0 0;font-size:.82rem;font-weight:800;color:#7d9c99}
+.rate-link{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;border:1px solid #dcefeb;border-radius:999px;padding:13px 16px;font-weight:900;font-size:.95rem;color:var(--teal-800);text-decoration:none;box-shadow:0 10px 22px rgba(9,80,76,.07)}
+.rate-link svg{width:20px;height:20px;stroke:var(--yellow-deep)}
+.rate-link:active{transform:scale(.99)}
+
+/* ============================================================
+   موبايل: طريقة العرض على شاشة ضيقة (أقل من ٥٦٠ بكسل)
+   نفس الستايل، بس مسافات وأحجام أوضح على التليفون
+   ============================================================ */
+@media (max-width:560px){
+  .wrap{padding-inline:14px}
+  .topbar-in{padding-block:7px}
+
+  /* الهيرو */
+  .hero{padding-top:12px}
+  h1{margin:2px 0 8px;font-size:clamp(2.1rem,9.6vw,2.6rem);line-height:1.12}
+  .eyebrow{margin-bottom:2px}
+  .hero-photo{margin-top:8px}
+  .hero-photo img{width:min(74vw,290px)}
+  .badge{font-size:.95rem;padding:6px 18px}
+  .hero-line{font-size:.95rem}
+  .cta{gap:8px;margin-top:14px}
+  .cta .btn{min-width:0;padding:11px 16px;font-size:.95rem}
+  .cta .btn svg{width:17px;height:17px}
+
+  /* الأقسام */
+  .panel{padding:20px 0 26px}
+  .block{margin-bottom:20px}
+  .h2{font-size:1.25rem;margin-bottom:12px}
+
+  /* كارت الطوارئ وكارت الحجز */
+  .urgent{padding:14px 14px}
+  .urgent-title{font-size:1.05rem}
+  .urgent-line{font-size:.9rem}
+  .urgent-list{font-size:.92rem;gap:4px}
+  .book-card{padding:14px}
+
+  /* الخدمات */
+  .services{gap:8px}
+  .services li{padding:10px 12px;font-size:.95rem;gap:10px;border-radius:16px}
+  .ico{width:32px;height:32px;flex:0 0 32px}
+  .ico svg{width:18px;height:18px}
+
+  /* الكروت */
+  .hours-card{padding:13px 14px;gap:10px}
+  .hours-card p{font-size:1rem}
+  .clock{width:38px;height:38px;flex:0 0 38px}
+  .addr-card{padding:13px 14px;gap:10px}
+  .addr-card p{font-size:.98rem;line-height:1.75}
+  .pin{width:34px;height:34px;flex:0 0 34px}
+  .map-frame{height:190px}
+  .map-note{font-size:.76rem}
+  .contact-block{padding:18px 14px 20px}
+  .phone-big{font-size:1.65rem}
+
+  /* الشريط الثابت تحت */
+  .dock{gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .dock-btn{padding:11px 8px;font-size:.95rem;border-radius:12px}
+  .dock-btn svg{width:18px;height:18px}
+  .foot{padding:24px 0 calc(26px + 76px + env(safe-area-inset-bottom))}
+  .navrow{gap:8px 12px;margin-top:12px;padding-top:12px}
+  .navrow a{font-size:.82rem}
+
+  /* صفحات المحتوى */
+  .page-body .page-head{padding:2px 0 14px}
+  .page-body .ph-title{font-size:clamp(1.55rem,7vw,2rem)}
+  .page-body .ph-sub{font-size:.92rem}
+  .pcards{gap:10px;margin-bottom:20px}
+  .pcard{padding:14px 15px;border-radius:18px}
+  .pcard-t{font-size:1.02rem;margin-bottom:6px}
+  .pcard-p{font-size:.95rem;line-height:1.85}
+  .pcard-n{font-size:.78rem;margin-top:8px}
+  .steps{padding-inline-start:18px;line-height:1.85;font-size:.95rem}
+  .faq-list{gap:8px;margin-bottom:18px}
+  .faq{padding:0 14px;border-radius:14px}
+  .faq summary{padding:12px 0;font-size:.95rem}
+  .faq-a p{font-size:.95rem;line-height:1.85;margin-top:10px}
+
+  /* صفحة الحجز */
+  .quick{padding:13px 14px;margin-bottom:14px}
+  .quick-t{font-size:.95rem;margin-bottom:8px}
+  .quick-chip{padding:10px 6px;font-size:.95rem;border-radius:12px}
+  .quick-n{font-size:.75rem}
+  .book-links{margin-top:12px;gap:8px}
+  .book-link{padding:8px 12px;font-size:.82rem}
+  .bookpage{padding:14px 0 26px}
+  .fcard{padding:14px;border-radius:18px}
+  .fcard-head h2{font-size:1rem}
+  .field input,.field textarea{padding:11px 12px;font-size:.98rem}
+  .submit{padding:14px;font-size:1.02rem}
+  .dates{gap:8px}
+  .date-chip{padding:6px 11px}
+  .slots{grid-template-columns:repeat(4,1fr);gap:6px}
+  .slot{padding:10px 4px;font-size:.92rem}
+  .form-note{font-size:.82rem;margin:12px 0}
+}
+
+/* لوجو الانترو: SVG طبقات (إيدين ← قوس ← بيت ← قلب) */
+.intro-logo svg{width:100%;height:auto;display:block}
+.intro-logo .ly{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scale(.9)}
+.intro-logo.play .ly-hands{opacity:1;transform:none;transition:opacity .24s ease,transform .3s cubic-bezier(.22,.8,.25,1)}
+.intro-logo.play .ly-arc{opacity:1;transform:none;transition:opacity .24s ease .12s,transform .3s cubic-bezier(.22,.8,.25,1) .12s}
+.intro-logo.play .ly-house{opacity:1;transform:none;transition:opacity .24s ease .24s,transform .3s cubic-bezier(.22,.8,.25,1) .24s}
+.intro-logo.play .ly-heart{opacity:1;transform:none;transition:opacity .24s ease .36s,transform .32s cubic-bezier(.22,.8,.25,1) .36s}
+@media (prefers-reduced-motion:reduce){
+  .intro-logo .ly{opacity:1;transform:none}
+}
+
+/* ---------- إعادة التحميل: مفيش تهنيجة ----------
+   الكلام مخفي لحد ما الستارة تشيل والشريط الأخضر يعبر، وبعدها fade.
+   كله opacity/transform بس — مفيش filter ولا layout. */
+.js:not(.hero-in) .hero-anim{opacity:0!important;transform:translateY(12px)!important}
+html.hero-in .hero-anim{transition:opacity .42s ease,transform .5s cubic-bezier(.22,.75,.2,1)}
+html.hero-in .eyebrow{transition-delay:.02s}
+html.hero-in h1{transition-delay:.10s}
+html.hero-in .hero-photo{transition-delay:.16s}
+html.hero-in .hero-side{transition-delay:.24s}
+/* ظل الصورة ثابت — مش متحرك، عشان مفيش إعادة رسم تقيلة */
+.js .hero-photo,
+html.revealed .hero-photo{transition:opacity .45s ease,transform .5s cubic-bezier(.22,.75,.2,1)!important}
+.hero-photo img{filter:drop-shadow(0 16px 22px rgba(0,0,0,.2))}
+/* الشريط الأخضر الغامق */
+.hero::after{
+  content:'';position:absolute;inset:-1px;z-index:3;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,#043f3d 0%,#054a48 55%,rgba(5,74,72,0) 100%);
+  transform:translateX(-100%);
+}
+html.band .hero::after{animation:bandSweep .58s cubic-bezier(.4,.6,.25,1) forwards}
+@keyframes bandSweep{
+  0%{opacity:1;transform:translateX(-100%)}
+  45%{opacity:1;transform:translateX(0)}
+  100%{opacity:0;transform:translateX(100%)}
+}
+@media (prefers-reduced-motion:reduce){
+  html.band .hero::after{animation:none;opacity:0}
+  .js:not(.hero-in) .hero-anim{opacity:1!important;transform:none!important}
+}
