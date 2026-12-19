@@ -10,7 +10,7 @@
 <script>
 /* نسخة الصفحة — بيتغيّر مع كل نشر، ولو فيه نسخة أحدث بيحدّث نفسه مرة واحدة */
 (function () {
-  var BUILD = '20261219105118';
+  var BUILD = '20261219121426';
   document.documentElement.setAttribute('data-build', BUILD);
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -947,12 +947,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .hero-side .cta .btn-book svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 
-/* ---------- سطر «نسخة تجريبية» ---------- */
-.trial-note{
-  margin:14px 0 0;text-align:center;
-  font-size:.8rem;font-weight:700;color:#9db8b5;line-height:1.8;
-}
-.trial-note a{color:#7fa39f;font-weight:800;text-decoration:none}
 
 /* بيت الشفاء — صفحات الموقع الداخلية */
 
@@ -1184,10 +1178,12 @@ select{width:100%;font-family:inherit;font-weight:700;font-size:1rem;color:var(-
 
 
 /* ---------- إنترو أول ما الموقع يفتح (مرة واحدة في الجلسة) ---------- */
-html.bs-intro-on body{visibility:hidden}
-.bs-intro{position:fixed;inset:0;z-index:9999;background:#094139;overflow:hidden;visibility:visible}
-.bs-intro video{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%;background:#094139}
-.bs-intro.out{animation:bsIntroOut .42s ease forwards}
+html.bs-intro-on .topbar .brand-lockup{clip-path:inset(0 0 0 65.5%);-webkit-clip-path:inset(0 0 0 65.5%)}
+@keyframes bsIntroUnclip{to{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0)}}
+html.bs-intro-on .topbar .brand-lockup{animation:bsIntroUnclip .01s linear 2.2s forwards}
+.bs-intro2{position:fixed;inset:0;z-index:9999;background:#054a48;overflow:hidden;opacity:1}
+.bs-intro2.out{opacity:0;transition:opacity .24s ease}
+.bs-intro2 .bs-intro-mark{position:absolute;transform-origin:0 0;will-change:transform;display:block;opacity:0;transition:opacity .34s ease}
 @keyframes bsIntroOut{to{opacity:0}}
 </style>
 <script>
@@ -1477,9 +1473,9 @@ document.documentElement.className += ' js';
   </a>
 </div>
 
-<script src="assets/js/motion.js?v=20261219105118" defer></script>
-<script src="assets/js/api-config.js?v=20261219105118" defer></script>
-<script src="assets/js/site.js?v=20261219105118" defer></script>
+<script src="assets/js/motion.js?v=20261219121426" defer></script>
+<script src="assets/js/api-config.js?v=20261219121426" defer></script>
+<script src="assets/js/site.js?v=20261219121426" defer></script>
 
 </body>
 </html>

@@ -27,6 +27,10 @@ var CFG = {
   CLOSED_DAY: 5       /* الجمعة إجازة (0=الأحد … 5=الجمعة) */
 };
 
+/* أعمدة الحساب — بعد أعمدة الحجز، مش بتأثر على كود الكتابة */
+var EXTRA = ['المبلغ', 'المدفوع', 'المتبقي', 'طريقة الدفع'];
+var DEFAULT_FEE = 100;   /* سعر الكشف الافتراضي — بيتعدل من الشيت */
+
 var HEADERS = ['التسجيل', 'كود الحجز', 'رقم اليوم', 'اليوم', 'التاريخ', 'الميعاد',
                'الخدمة', 'الاسم', 'السن', 'التليفون', 'العنوان', 'حساسية', 'أدوية',
                'أمراض مزمنة', 'تحاليل سابقة', 'صور', 'الحالة', 'إشعار تليجرام',
@@ -87,7 +91,7 @@ function handle_(b) {
       }
     }
 
-    /* رقم اليوم = أكبر رقم في نفس التاريخ + ١ */
+    /* رقم اليوم اللي المريض بيشوفه = أكبر رقم في نفس التاريخ + ١ (بيتعاد كل يوم) */
     var num = 1;
     for (var k = 0; k < rows.length; k++) {
       if (rows[k].date === d.date && rows[k].num >= num) num = rows[k].num + 1;
@@ -99,11 +103,13 @@ function handle_(b) {
       if (rows[m].phone && rows[m].phone === d.phone) { isNew = false; break; }
     }
 
-    var code = makeCode_(d.date, num);
+    /* كود الحجز = عدّاد مستمر ومش بيتكرر أبدًا حتى لو اتمسحت صفوف */
+    var code = makeCode_(d.date, nextCode_());
     var notified = notify_(msg_(d, code, num, isNew));
 
     /* الأحدث فوق: بنحط الصف الجديد تحت العناوين مباشرة */
     if (sh.getLastRow() >= 1) sh.insertRowAfter(1);
+    sh.getRange(2, HEADERS.length + 1, 1, EXTRA.length).setValues([[DEFAULT_FEE, '', '=IF(U2="","",U2-V2)', '']]);
     sh.getRange(2, 1, 1, HEADERS.length).setValues([[
       now_(), code, num, d.dayLabel, "'" + d.date, "'" + d.slot, d.service, d.name, d.age,
       "'" + d.phone, d.address, d.allergy, d.meds, d.chronic, d.labs,
@@ -111,10 +117,32 @@ function handle_(b) {
       d.clientId, isNew ? 'أيوه' : 'لأ'
     ]]);
 
+    /* الصف الجديد بيورث تنسيق العناوين (خط أبيض + نص) — بنرجّعه لتنسيق عادي */
+    var rowRng = sh.getRange(2, 1, 1, HEADERS.length + EXTRA.length);
+    rowRng.setFontColor('#1b2b2a').setFontWeight('normal').setVerticalAlignment('top');
+    sh.getRange(2, HEADERS.length + 1, 1, 3).setNumberFormat('#,##0" ج.م"').setHorizontalAlignment('center');
+
     return { ok: true, code: code, num: num, isNew: isNew, date: d.date, slot: d.slot, notified: notified };
   } finally {
     lock.releaseLock();
   }
+}
+
+/* عدّاد كود الحجز — مستمر ومش بيتكرر أبدًا (Script properties: LAST_CODE) */
+function nextCode_() {
+  var props = PropertiesService.getScriptProperties();
+  var cur = parseInt(props.getProperty('LAST_CODE'), 10);
+  if (!cur || isNaN(cur)) {
+    cur = 0;
+    var rows = readRows_(getSheet_());
+    for (var i = 0; i < rows.length; i++) {
+      var m = /-(\d+)$/.exec(rows[i].code || '');
+      if (m) { var n = parseInt(m[1], 10); if (n > cur) cur = n; }
+    }
+  }
+  var next = cur + 1;
+  props.setProperty('LAST_CODE', String(next));
+  return next;
 }
 
 function norm_(b) {
@@ -352,10 +380,105 @@ function setup() {
   return sh.getParent().getUrl();
 }
 
+
+/* ====== تاب «الملخص» — معادلات بتتحدث لوحدها ====== */
+function buildSummary_() {
+  var ss = getSheet_().getParent();
+  var name = 'الملخص';
+  var sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name, 0);
+
+  var R = "'" + CFG.TAB + "'";
+  var last = 5000;
+  var E = R + '!E2:E' + last;   /* التاريخ */
+  var U = R + '!U2:U' + last;   /* المبلغ */
+  var V = R + '!V2:V' + last;   /* المدفوع */
+  var W = R + '!W2:W' + last;   /* المتبقي */
+
+  var today = 'TEXT(TODAY(),"yyyy-mm-dd")';
+  var month = 'TEXT(TODAY(),"yyyy-mm")';
+
+  var rows = [
+    ['ملخص الحسابات', ''],
+    ['', ''],
+    ['إجمالي النهاردة (المبلغ)', '=SUMPRODUCT(ARRAYFORMULA(IFERROR((TEXT(' + E + ',"yyyy-mm-dd")=' + today + ')*(' + U + '*1),0)))'],
+    ['المحصّل النهاردة (المدفوع)', '=SUMPRODUCT(ARRAYFORMULA(IFERROR((TEXT(' + E + ',"yyyy-mm-dd")=' + today + ')*(' + V + '*1),0)))'],
+    ['عدد الكشوف النهاردة', '=SUMPRODUCT(ARRAYFORMULA(IFERROR(--(TEXT(' + E + ',"yyyy-mm-dd")=' + today + '),0)))'],
+    ['', ''],
+    ['إجمالي الشهر (المبلغ)', '=SUMPRODUCT(ARRAYFORMULA(IFERROR((TEXT(' + E + ',"yyyy-mm")=' + month + ')*(' + U + '*1),0)))'],
+    ['المحصّل الشهر (المدفوع)', '=SUMPRODUCT(ARRAYFORMULA(IFERROR((TEXT(' + E + ',"yyyy-mm")=' + month + ')*(' + V + '*1),0)))'],
+    ['عدد كشوف الشهر', '=SUMPRODUCT(ARRAYFORMULA(IFERROR(--(TEXT(' + E + ',"yyyy-mm")=' + month + '),0)))'],
+    ['', ''],
+    ['إجمالي المتبقي على المرضى', '=SUMPRODUCT(ARRAYFORMULA(IFERROR(' + W + '*1,0)))'],
+    ['عدد المرضى اللي عليهم متبقي', '=SUMPRODUCT(ARRAYFORMULA(IFERROR(--(' + W + '*1>0),0)))'],
+    ['', ''],
+    ['آخر تحديث', '=NOW()']
+  ];
+
+  sh.clear();
+  sh.getRange(1, 1, rows.length, 2).setValues(rows);
+
+  sh.getRange('A1:B1').merge().setFontSize(18).setFontWeight('bold')
+    .setBackground('#0a6a66').setFontColor('#ffffff')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setRowHeight(1, 46);
+
+  sh.getRange('A3:A12').setFontWeight('bold').setFontColor('#054a48');
+  sh.getRange('B3:B4').setNumberFormat('#,##0" ج.م"').setFontWeight('bold');
+  sh.getRange('B5').setNumberFormat('0');
+  sh.getRange('B7:B8').setNumberFormat('#,##0" ج.م"').setFontWeight('bold');
+  sh.getRange('B9').setNumberFormat('0');
+  sh.getRange('B11').setNumberFormat('#,##0" ج.م"').setFontWeight('bold');
+  sh.getRange('B12').setNumberFormat('0');
+  sh.getRange('B14').setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.setColumnWidth(1, 240);
+  sh.setColumnWidth(2, 160);
+  sh.setFrozenRows(1);
+  return sh;
+}
+
+/* تشخيص: بيطبع المعادلات وقيمها في سجل التنفيذ */
+function diagSummary() {
+  var sum = getSheet_().getParent().getSheetByName('الملخص');
+  var sh = getSheet_();
+  Logger.log('E2=' + sh.getRange('E2').getDisplayValue() + ' | U2=' + sh.getRange('U2').getValue() + ' | W2=' + sh.getRange('W2').getValue());
+  ['B3', 'B4', 'B5', 'B7', 'B8', 'B9', 'B11', 'B12'].forEach(function (a) {
+    Logger.log(a + ' : ' + sum.getRange(a).getFormula() + '  =>  ' + sum.getRange(a).getDisplayValue());
+  });
+  Logger.log('lastRow=' + sh.getLastRow() + ' rows=' + JSON.stringify(readRows_(sh).map(function (r) { return r.code + '|' + r.name + '|' + r.date + '|' + r.slot + '|num=' + r.num; })));
+  Logger.log('LAST_NUM=' + PropertiesService.getScriptProperties().getProperty('LAST_NUM'));
+}
+
+/* مسح حجز بالكود (للمسح اليدوي من المحرر) */
+function deleteRowByCode(code) {
+  var sh = getSheet_();
+  var rows = readRows_(sh);
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].code === code) {
+      sh.deleteRow(i + 2);
+      Logger.log('اتمسح: ' + code + ' (' + rows[i].name + ' — ' + rows[i].date + ' ' + rows[i].slot + ') من الصف ' + (i + 2));
+      buildSummary_();
+      return true;
+    }
+  }
+  Logger.log('مش لاقي: ' + code);
+  return false;
+}
+
+/* تنضيف الحجوزات التجريبية اللي اتعملت وقت التجربة (بمسحها بالكود) */
+function cleanTestBookings() {
+  ['BS-261219-001', 'BS-261219-002'].forEach(function (c) { deleteRowByCode(c); });
+  PropertiesService.getScriptProperties().deleteProperty('LAST_NUM');
+  diagSummary();
+}
+
 /* ترتيب الشيت: عناوين واضحة، تجميد، عرض أعمدة، فلتر، وتلوين الصفوف */
 function formatSheet_(sh) {
-  var cols = HEADERS.length;
+  var cols = HEADERS.length + EXTRA.length;
   var rows = Math.max(sh.getLastRow(), 2);
+
+  /* عناوين أعمدة الحساب */
+  sh.getRange(1, HEADERS.length + 1, 1, EXTRA.length).setValues([EXTRA]);
 
   sh.setFrozenRows(1);
   sh.getRange(1, 1, 1, cols)
@@ -363,10 +486,19 @@ function formatSheet_(sh) {
     .setHorizontalAlignment('center').setVerticalAlignment('middle');
   sh.setRowHeight(1, 38);
 
-  var widths = [150, 130, 80, 90, 100, 90, 120, 150, 60, 120, 240, 140, 140, 140, 140, 180, 90, 110, 150, 80];
+  var widths = [150, 130, 80, 90, 100, 90, 120, 150, 60, 120, 240, 140, 140, 140, 140, 180, 90, 110, 150, 80, 110, 110, 110, 140];
   for (var i = 0; i < cols; i++) {
     sh.setColumnWidth(i + 1, widths[i] || 120);
   }
+
+  /* تنسيق فلوس للعواميد المبلغ/المدفوع/المتبقي */
+  var moneyRows = Math.max(sh.getLastRow() - 1, 1);
+  sh.getRange(2, HEADERS.length + 1, moneyRows, 3)
+    .setNumberFormat('#,##0" ج.م"')
+    .setHorizontalAlignment('center');
+  sh.getRange(2, HEADERS.length + 4, moneyRows, 1).setHorizontalAlignment('center');
+
+  buildSummary_();
 
   sh.getRange(1, 1, rows, cols)
     .setVerticalAlignment('top')

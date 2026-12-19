@@ -321,9 +321,3 @@
 .hero-side .cta .btn-book svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 
-/* ---------- سطر «نسخة تجريبية» ---------- */
-.trial-note{
-  margin:14px 0 0;text-align:center;
-  font-size:.8rem;font-weight:700;color:#9db8b5;line-height:1.8;
-}
-.trial-note a{color:#7fa39f;font-weight:800;text-decoration:none}

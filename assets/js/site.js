@@ -4,65 +4,85 @@
 (function () {
   'use strict';
 
-  /* ---------- ٠) إنترو أول ما الموقع يفتح — الفيديو نفسه بصوته، مرة واحدة في الجلسة ---------- */
+  /* ---------- ٠) إنترو: اللوجو بيظهر ويروح مكانه في الهيدر، وبعده الاسم بيترسم ---------- */
   (function intro() {
     if (!document.documentElement.className.match(/bs-intro-on/)) return;
+    var root = document.documentElement;
+    var lock = document.querySelector('.topbar .brand-lockup');
+    var ov = null, guard = null, finished = false;
 
-    var wrap = document.createElement('div');
-    wrap.className = 'bs-intro';
-    wrap.setAttribute('aria-hidden', 'true');
+    function clear() {
+      if (finished) return;
+      finished = true;
+      if (guard) clearTimeout(guard);
+      try { root.className = root.className.replace(/\s*bs-intro-on/g, ''); } catch (e) {}
+      if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+      ov = null;
+      if (lock) { lock.style.transition = ''; lock.style.clipPath = ''; lock.style.webkitClipPath = ''; }
+    }
+    /* فشل آمن: مهما حصل، الصفحة تفتح عادي في أقل من ٣ ثواني */
+    guard = setTimeout(clear, 2800);
 
-    var v = document.createElement('video');
-    v.src = 'assets/video/intro.mp4?v=3';
-    v.playsInline = true;
-    v.preload = 'auto';
-    v.setAttribute('playsinline', '');
-    v.setAttribute('webkit-playsinline', '');
+    try {
+      if (!lock) { clear(); return; }
+      var r = lock.getBoundingClientRect();
+      if (!r.width) { clear(); return; }
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var CLIP = 'inset(0 0 0 65.5%)';   /* اللوجو بس من غير الاسم */
+      var markFrac = 0.345;              /* نسبة عرض اللوجو من الصورة */
 
-    wrap.appendChild(v);
-    document.body.appendChild(wrap);
+      ov = document.createElement('div');
+      ov.className = 'bs-intro2';
+      ov.setAttribute('aria-hidden', 'true');
 
-    var done = false, safety = null;
-    function end() {
-      if (done) return;
-      done = true;
-      if (safety) clearTimeout(safety);
-      try { clearTimeout(kick); } catch (e) {}
-      wrap.className = 'bs-intro out';
-      document.documentElement.className = document.documentElement.className.replace(/\s*bs-intro-on/g, '');
+      var cl = document.createElement('img');
+      cl.className = 'bs-intro-mark';
+      cl.src = lock.currentSrc || lock.src;
+      cl.alt = '';
+      cl.setAttribute('aria-hidden', 'true');
+
+      var M0 = Math.min(150, Math.round(vw * 0.42));
+      var W0 = M0 / markFrac;
+      var H0 = W0 * (r.height / r.width);
+      var sx = vw / 2 - W0 + M0 / 2;
+      var sy = vh * 0.45 - H0 / 2;
+
+      cl.style.left = r.left + 'px';
+      cl.style.top = r.top + 'px';
+      cl.style.width = r.width + 'px';
+      cl.style.height = r.height + 'px';
+      cl.style.clipPath = CLIP;
+      cl.style.webkitClipPath = CLIP;
+      cl.style.transform = 'translate(' + (sx - r.left) + 'px,' + (sy - r.top) + 'px) scale(' + (W0 / r.width) + ')';
+      ov.appendChild(cl);
+      document.body.appendChild(ov);
+      void cl.offsetWidth;   /* نضمن إن المتصفح رسم الحالة الأولى */
+
+      requestAnimationFrame(function () { cl.style.opacity = '1'; });
+
+      /* ١) يظهر في النص، ٢) بعدها يطير لمكانه في الهيدر */
       setTimeout(function () {
-        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-        try { v.pause(); } catch (e) {}
-      }, 460);
-    }
-    var started = false;
-    /* لو الفيديو ماشتغلش في أول ٣ ثواني (نت بطيء أو الملف مش راضي يحمّل) الصفحة تفتح عادي */
-    var kick = setTimeout(function () { if (!started) end(); }, 3000);
-    function arm() {
-      var ms = (v.duration && isFinite(v.duration) ? v.duration * 1000 : 7000) + 1500;
-      if (safety) clearTimeout(safety);
-      safety = setTimeout(end, ms);
-    }
-    function startMuted() {
-      v.muted = true;
-      v.setAttribute('muted', '');
-      var p = v.play();
-      if (p && p.catch) p.catch(function () { if (!started) end(); });
-    }
+        if (finished) return;
+        cl.style.transition = 'transform .55s cubic-bezier(.2,.75,.2,1)';
+        cl.style.transform = 'translate(0,0) scale(1)';
+      }, 380);
 
-    v.addEventListener('playing', function () {
-      started = true;
-      clearTimeout(kick);
-      arm();
-    });
-    v.addEventListener('ended', end);
-    v.addEventListener('error', end);
-
-    /* جرّب الصوت الأول، ولو المتصفح رفض شغّله صامت وكمّل عادي */
-    var play = v.play();
-    if (play && play.catch) {
-      play.catch(function () { if (!done) startMuted(); });
-    }
+      setTimeout(function () {
+        if (finished) return;
+        ov.className = 'bs-intro2 out';
+        setTimeout(function () {
+          if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+          ov = null;
+        }, 240);
+        setTimeout(function () {
+          if (!lock) return;
+          lock.style.transition = 'clip-path .62s ease, -webkit-clip-path .62s ease';
+          lock.style.clipPath = 'inset(0 0 0 0)';
+          lock.style.webkitClipPath = 'inset(0 0 0 0)';
+          setTimeout(clear, 760);
+        }, 140);
+      }, 1000);
+    } catch (e) { clear(); }
   })();
 
   var WA = '201099639498';
