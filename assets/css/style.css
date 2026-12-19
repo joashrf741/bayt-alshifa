@@ -53,29 +53,24 @@ img{max-width:100%;height:auto;display:block}
 /* ---------- intro (logo spin + fly to header) ---------- */
 .intro{display:none}
 .js .intro{
+  display:grid;
   position:fixed;inset:0;z-index:200;
-  display:grid;place-items:center;
-  background:none;
-}
-/* الستارة طبقة لوحدها عشان تختفي واللوجو الطاير يفضل ظاهر */
-.js .intro::before{
-  content:"";position:absolute;inset:0;
   background:var(--hero-bg);
-  transition:opacity .24s ease;
+  display:grid;place-items:center;
+  transition:opacity .38s ease;
 }
-.js .intro.done::before{opacity:0}
-.intro.done{pointer-events:none}
+.intro.done{opacity:0;pointer-events:none}
 .js .intro.done{display:grid}
 .intro-logo{
-  position:relative;z-index:1;
   width:clamp(118px,32vw,168px);
   opacity:0;
   transform:scale(.82);
   transition:opacity .32s ease, transform .42s cubic-bezier(.22,.9,.3,1.2);
+  will-change:transform,opacity;
 }
 .intro-logo.in{opacity:1;transform:scale(1)}
-.intro-logo img{width:100%;height:auto;display:block}
-.intro-logo.spin img{animation:introSpin .55s cubic-bezier(.5,.05,.35,1) forwards}
+.intro-logo img{width:100%;height:auto;display:block;will-change:transform}
+.intro-logo.spin img{animation:introSpin .78s cubic-bezier(.5,.05,.35,1) forwards}
 @keyframes introSpin{
   from{transform:rotate(0deg) scale(1)}
   60%{transform:rotate(300deg) scale(1.06)}
