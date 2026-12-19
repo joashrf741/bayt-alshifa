@@ -4,6 +4,48 @@
 (function () {
   'use strict';
 
+  /* ---------- ٠) إنترو أول ما الموقع يفتح — مرة واحدة في الجلسة ---------- */
+  (function intro() {
+    if (!document.documentElement.className.match(/bs-intro-on/)) return;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'bs-intro';
+    wrap.setAttribute('aria-hidden', 'true');
+
+    var v = document.createElement('video');
+    v.src = 'assets/video/intro.mp4';
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    wrap.appendChild(v);
+    document.body.appendChild(wrap);
+
+    var done = false;
+    function end() {
+      if (done) return;
+      done = true;
+      wrap.className = 'bs-intro out';
+      document.documentElement.className = document.documentElement.className.replace(/\s*bs-intro-on/g, '');
+      setTimeout(function () {
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        try { v.pause(); } catch (e) {}
+      }, 460);
+    }
+
+    v.addEventListener('ended', end);
+    v.addEventListener('error', end);
+
+    var play = v.play();
+    if (play && play.catch) play.catch(function () {});
+
+    /* شبكة أمان: لو الفيديو ماشتغلش أو النت بطيء، الموقع يظهر عادي */
+    setTimeout(end, 2800);
+  })();
+
   var WA = '201099639498';
   var OPEN_H = 17, CLOSE_H = 23;
 
