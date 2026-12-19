@@ -29,14 +29,16 @@
   root.classList.add('intro-running');
   document.body.style.overflow = 'hidden';
 
+  /* الهيرو يتبني ويستقر تحت الستارة من أول لحظة — مفيش لحظة شاشة فاضية */
+  reveal();
+
   intro.addEventListener('click', finish);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish();
   });
 
-  /* الحركة كلها في WAAPI واحدة: ظهور + لفة + طيران — transform/opacity بس.
-     اللفة والطيران بـ ease-out قوي: تبدأ سريعة وتقل في الآخر. */
-  var EASE = 'cubic-bezier(.15,.85,.25,1)';
+  /* الحركة كلها في WAAPI واحدة: ظهور + لفة linear بسرعة ثابتة + طيران.
+     نفس توقيت النسخة القديمة: ظهور 320 · لفة 780 · طيران 620 = 1890 مللي */
   var T = 1890;
 
   function start() {
@@ -52,40 +54,43 @@
     var scale = target.width / box.width;
 
     var anim = wrap.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(.82)', opacity: 1, offset: 0, easing: EASE },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(.82)', opacity: 0, offset: 0, easing: 'cubic-bezier(.22,.9,.3,1.2)' },
       { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.169, easing: 'linear' },
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.228, easing: EASE },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.228, easing: 'linear' },
       { transform: 'translate(0px, 0px) rotate(360deg) scale(1)', opacity: 1, offset: 0.640, easing: 'linear' },
-      { transform: 'translate(0px, 0px) rotate(360deg) scale(1)', opacity: 1, offset: 0.672, easing: EASE },
+      { transform: 'translate(0px, 0px) rotate(360deg) scale(1)', opacity: 1, offset: 0.672, easing: 'cubic-bezier(.45,0,.25,1)' },
       { transform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(360deg) scale(' + scale + ')', opacity: 1, offset: 1 }
     ], { duration: T, fill: 'forwards' });
-
-    /* الهيرو يبدأ يدخل قبل ما اللوجو يستقر بـ300ms، عشان مفيش لحظة فاضية بعد كده */
-    window.setTimeout(function () { if (!finished) reveal(); }, Math.max(0, T - 300));
 
     anim.onfinish = function () {
       if (finished) return;
       finished = true;
 
-      /* اللوجو استقر في مكانه في الهيدر */
+      /* لوجو الهيدر يظهر في مكانه بالظبط */
       if (hlogo) { hlogo.style.transition = 'none'; hlogo.style.opacity = '1'; }
       root.classList.remove('intro-running');
 
-      /* الهيرو يبدأ يدخل حركته في نفس الفريم، وبعد فريم كمان الستارة تشيل —
-         فاللي بيظهر تحت الستارة وهي بتختفي هو أول عناصر الهيرو، مفيش لحظة فاضية */
-      reveal();
-      var call = document.querySelector('.topbar-call');
-      if (call) call.classList.add('call-pulse');
+      /* نستنى فريمين لحد ما لوجو الهيدر والمحتوى يترسموا فعلًا، وبعدها الستارة تشيل */
       window.requestAnimationFrame(function () {
         window.requestAnimationFrame(function () {
           if (intro) intro.classList.add('done');
           document.body.style.overflow = '';
-          window.setTimeout(cleanup, 480);
+          window.setTimeout(cleanup, 420);
         });
       });
     };
   }
 
-  /* اللوجو يبدأ يبان على طول — مفيش ثانية شاشة فاضية في الأول */
-  start();
+  /* الصور والفونتس جاهزة قبل ما الحركة تبدأ (بحد أقصى 200 مللي) */
+  var jobs = [];
+  var logoImg = wrap.querySelector('img');
+  if (logoImg && logoImg.decode) jobs.push(logoImg.decode().catch(function () {}));
+  if (document.fonts && document.fonts.ready) jobs.push(document.fonts.ready.catch(function () {}));
+  var go = function () { window.setTimeout(start, 60); };
+  if (jobs.length) {
+    Promise.all(jobs).then(go);
+    window.setTimeout(go, 200);
+  } else {
+    go();
+  }
 })();
