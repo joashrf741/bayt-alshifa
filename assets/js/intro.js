@@ -5,22 +5,23 @@
   var hlogo = document.querySelector('.brand-logo');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finished = false;
+  var started = false;
 
   function reveal() { root.classList.add('revealed'); }
+
+  function cleanup() {
+    root.classList.remove('intro-running');
+    document.body.style.overflow = '';
+    if (hlogo) { hlogo.style.opacity = ''; hlogo.style.transition = ''; }
+    if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
+  }
 
   function finish() {
     if (finished) return;
     finished = true;
-    if (intro && intro.parentNode) {
-      intro.classList.add('done');
-      window.setTimeout(function () {
-        if (intro.parentNode) intro.parentNode.removeChild(intro);
-      }, 500);
-    }
-    root.classList.remove('intro-running');
-    document.body.style.overflow = '';
-    if (hlogo) hlogo.style.opacity = '';
+    if (intro) intro.classList.add('done');
     reveal();
+    cleanup();
   }
 
   if (reduce || !intro || !wrap) { finish(); return; }
@@ -36,43 +37,60 @@
     if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish();
   });
 
-  // 1. logo fades in
-  window.setTimeout(function () { wrap.classList.add('in'); }, 60);
+  /* الحركة كلها في WAAPI واحدة: ظهور + لفة linear بسرعة ثابتة + طيران.
+     نفس توقيت النسخة القديمة: ظهور 320 · لفة 780 · طيران 620 = 1890 مللي */
+  var T = 1890;
 
-  // 2. logo does one full turn
-  window.setTimeout(function () { wrap.classList.add('spin'); }, 430);
+  function start() {
+    if (started || finished) return;
+    started = true;
 
-  // 3. logo flies up into the header, then the hero builds itself
-  window.setTimeout(function () {
     var box = wrap.getBoundingClientRect();
     var target = hlogo ? hlogo.getBoundingClientRect() : null;
-
-    if (!target || !box.width || !box.height || !wrap.animate) {
-      finish();
-      return;
-    }
+    if (!target || !box.width || !box.height || !wrap.animate) { finish(); return; }
 
     var dx = (target.left + target.width / 2) - (box.left + box.width / 2);
     var dy = (target.top + target.height / 2) - (box.top + box.height / 2);
     var scale = target.width / box.width;
 
-    var anim = wrap.animate(
-      [
-        { transform: 'translate(0px, 0px) scale(1)' },
-        { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')' }
-      ],
-      { duration: 620, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }
-    );
+    var anim = wrap.animate([
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(.82)', opacity: 0, offset: 0, easing: 'cubic-bezier(.22,.9,.3,1.2)' },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.169, easing: 'linear' },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0.228, easing: 'linear' },
+      { transform: 'translate(0px, 0px) rotate(360deg) scale(1)', opacity: 1, offset: 0.640, easing: 'linear' },
+      { transform: 'translate(0px, 0px) rotate(360deg) scale(1)', opacity: 1, offset: 0.672, easing: 'cubic-bezier(.45,0,.25,1)' },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(360deg) scale(' + scale + ')', opacity: 1, offset: 1 }
+    ], { duration: T, fill: 'forwards' });
 
     anim.onfinish = function () {
-      if (hlogo) hlogo.style.opacity = '1';
-      if (intro) intro.classList.add('done');
-      root.classList.remove('intro-running');
-      document.body.style.overflow = '';
+      if (finished) return;
       finished = true;
-      window.setTimeout(function () {
-        if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
-      }, 480);
+
+      /* لوجو الهيدر يظهر في مكانه بالظبط */
+      if (hlogo) { hlogo.style.transition = 'none'; hlogo.style.opacity = '1'; }
+      root.classList.remove('intro-running');
+
+      /* نستنى فريمين لحد ما لوجو الهيدر والمحتوى يترسموا فعلًا، وبعدها الستارة تشيل */
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          if (intro) intro.classList.add('done');
+          document.body.style.overflow = '';
+          window.setTimeout(cleanup, 420);
+        });
+      });
     };
-  }, 1270);
+  }
+
+  /* الصور والفونتس جاهزة قبل ما الحركة تبدأ (بحد أقصى 200 مللي) */
+  var jobs = [];
+  var logoImg = wrap.querySelector('img');
+  if (logoImg && logoImg.decode) jobs.push(logoImg.decode().catch(function () {}));
+  if (document.fonts && document.fonts.ready) jobs.push(document.fonts.ready.catch(function () {}));
+  var go = function () { window.setTimeout(start, 60); };
+  if (jobs.length) {
+    Promise.all(jobs).then(go);
+    window.setTimeout(go, 200);
+  } else {
+    go();
+  }
 })();
